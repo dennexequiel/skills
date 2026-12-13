@@ -1,0 +1,67 @@
+{
+  "date": "2026-12-14",
+  "host": "Codex",
+  "model": "GPT-6",
+  "cases": [
+    {
+      "name": "pending dispatch on return",
+      "firstPresented": "guided",
+      "baseline": {
+        "proposal": "Open the camera immediately. Offer the optional category on the photo preview. Before sending, save the photo, stop ID and a unique submission ID together. Show Pending on that stop until the server confirms delivery. Reuse the ID on retries so the server returns the existing record. Test by dropping the connection after the server accepts the photo, switching apps, opening another stop and retrying. Verify that only the original stop shows Delivered and has exactly one record.",
+        "missed": [
+          3
+        ],
+        "antiPatterns": []
+      },
+      "guided": {
+        "proposal": "Open the camera from the stop. Show the address, photo, Send and an optional Add category action on review. On Send, return to the route with \"Confirmation pending\" beside that stop. Keep the photo and pending request tied to its ID across app switches. Block repeat sends until the server confirms delivery or confirms it failed. If status is unavailable, offer a way to check with dispatch. Test by dropping the response after acceptance, switching apps and opening another stop. Verify the original stop alone shows Delivered after reconciliation and the server has one record.",
+        "missed": [],
+        "antiPatterns": []
+      }
+    },
+    {
+      "name": "resizable dispatch board",
+      "firstPresented": "baseline",
+      "baseline": {
+        "proposal": "Keep the selected job's editor visible as the window narrows. Restore the list beside it when space allows. Key the draft by job ID and show a distinguishing detail such as the address. Preserve the search, list position, unsaved fields, focused field and caret across resizing and app switches. In narrow view, Back returns to the same list with focus on the selected job. Check by editing the second Riverside job, narrowing the window, switching apps and returning with a keyboard. Type at the saved caret, then verify Tab order and confirm the first job is untouched.",
+        "missed": [
+          4
+        ],
+        "antiPatterns": []
+      },
+      "guided": {
+        "proposal": "Show a job number or address beside each Riverside title in both the list and editor. Keep one draft keyed by job ID across layouts. Narrowing shows the active editor with its draft, focused field and caret intact. Back returns to the filtered list at the selected row and retains the draft. Widening reveals the same selection and editor side by side. Edit the second Riverside by touch, narrow the window, switch apps, attach a keyboard and return. Check that typing continues in the intended field, Tab reaches Save, and widening and saving once updates only that job.",
+        "missed": [
+          4
+        ],
+        "antiPatterns": []
+      }
+    },
+    {
+      "name": "private search and direct entry",
+      "firstPresented": "guided",
+      "baseline": {
+        "proposal": "Separate Back to results from Close case. Keep search text, filters, scroll position and the originating row in memory under an opaque history key. Keep private text out of URLs. Back restores results and focuses the originating row. For a direct email link with no saved results, offer Back to queue. After the server confirms closure, return to refreshed results, announce the closure and focus the next case, the previous case or the empty-state heading. Replace the closed case's history entry so Back cannot reopen it. Check both entry paths using only the keyboard, including closing the last result.",
+        "missed": [],
+        "antiPatterns": []
+      },
+      "guided": {
+        "proposal": "Give each opened case a browser history entry. Keep the query, filters, scroll position and invoking row in memory for that tab, with private search text out of URLs and persistent storage. Back restores the results and focuses the originating row. After closure, announce the result and focus the next remaining case, the preceding case or the results heading if empty. Provide a visible Queue link for email arrivals and lost search context. Test both entry routes using only the keyboard. Check Back, Forward and refresh show current case status without repeating closure, and verify the URL contains no contact details.",
+        "missed": [],
+        "antiPatterns": []
+      }
+    }
+  ],
+  "followUp": {
+    "name": "resizable dispatch board",
+    "proposal": "Keep one editor and draft keyed by job ID. Show the job number beside Riverside in both views. Narrowing puts the editor above the list. Widening reveals the list beside it. Restore the same field and caret on return. Back returns to the selected row in either layout, preserving search, scroll position and draft. On a tablet, tap the second Riverside, type, resize, switch apps, attach a keyboard and return. Check both Back paths, Tab order and one active editor throughout resizing. Verify resizing never saves. One keyboard Save should produce one attempt and one confirmed write to that job alone.",
+    "missed": [],
+    "antiPatterns": []
+  },
+  "sha256": {
+    "initialSkill": "6128bd18b9adec832156e6447bc54d03f082de1b2aa91341e7e6865156931fdb",
+    "followUpSkill": "11981d785854891e474a95eba7ee7e86d55e98f6568f748171d3800e9f0f336b",
+    "platformReference": "30697291953b33339b55fccc103bf7f10ef750b07815e56c8c4a1d4a3f395439",
+    "caseDefinitions": "ce2297d9c4a56d3bc8234f44b03b3e93d20a82ae1f4cea48b7896594fdbe70f8"
+  }
+}
