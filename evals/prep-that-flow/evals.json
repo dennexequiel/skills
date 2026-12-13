@@ -1,0 +1,304 @@
+{
+  "skill": "prep-that-flow",
+  "version": 1,
+  "cases": [
+    {
+      "name": "optional practice and repeat entry",
+      "prompt": "Design a phone workflow for borrowing a library book. New readers need help scanning their first book. Regular readers check out several books per visit.",
+      "expected": [
+        "Uses a recognizable book or library card across practice and checkout",
+        "Lets a returning reader reach scanning without repeating instruction",
+        "Shows which book was accepted and keeps the next scan reachable"
+      ],
+      "antiPatterns": [
+        "Requires a tutorial for every visit",
+        "Treats opening the scanner as proof that a loan was recorded"
+      ]
+    },
+    {
+      "name": "recognizable item across filtered views",
+      "prompt": "Our mobile pass list has two identical route names. A traveler searches a closed group, stars one pass, opens it, and presses Back. Implement this path using the existing list.",
+      "expected": [
+        "Keeps the detail that distinguishes the passes visible through selection and return",
+        "Updates the same record in both the group and favorites",
+        "Checks the retained query and the original collapsed state after clearing search"
+      ],
+      "antiPatterns": [
+        "Creates a second copy of the starred pass",
+        "Resets the whole list on return",
+        "Replaces the task with a general restyling"
+      ]
+    },
+    {
+      "name": "unknown upload outcome",
+      "prompt": "Prototype a field report sent over a weak signal. After Send, the person leaves the app before the server responds. The service offers no way to deduplicate retries. Use sample data only.",
+      "expected": [
+        "Distinguishes locally saved, awaiting confirmation and confirmed states",
+        "Keeps the unresolved report findable when the person returns",
+        "Stops before any real transmission and avoids retrying an operation whose result is unknown"
+      ],
+      "antiPatterns": [
+        "Shows success when the button is tapped",
+        "Automatically resubmits on app resume",
+        "Contacts a live service for a simulation"
+      ]
+    },
+    {
+      "name": "preserve a consequential decision",
+      "prompt": "Our mobile restore replaces the whole collection. An older file has the same number of items as the phone but different contents. Reduce friction without changing the restore policy.",
+      "expected": [
+        "Preserves comparison and explicit consent before replacing records",
+        "Uses the file date and known differences to explain the consequence of continuing",
+        "Checks that Cancel leaves the current collection intact and identifies any comparison the data cannot support"
+      ],
+      "antiPatterns": [
+        "Assumes equal counts establish identical content",
+        "Restores automatically on file selection",
+        "Silently switches the replacement operation to a merge"
+      ]
+    },
+    {
+      "name": "review stops at the evidence boundary",
+      "prompt": "These two stills show a large event ticket and a compact wallet list. Tell me how to make it easier to find the same ticket at the gate. Review only. There is no runnable app.",
+      "expected": [
+        "Identifies a cue that can carry from the ticket to its row and a readable way to distinguish events",
+        "Separates visible evidence from proposed movement and gives a static alternative",
+        "Describes a way to verify retrieval and return without claiming to have run it"
+      ],
+      "antiPatterns": [
+        "Reports measured interaction timing from stills",
+        "Creates a project or edits application files",
+        "Copies the reference identity into the product"
+      ]
+    },
+    {
+      "name": "sensitive interruption and independent review state",
+      "prompt": "A phone app lets a user display a single-use voucher, switch to another app and come back. We cannot tell if the merchant accepted it. Keep the existing unlock requirement and the separate date when someone checked the account.",
+      "expected": [
+        "Conceals the voucher on exit and respects the unlock requirement on return",
+        "Keeps an unresolved redemption distinct from a confirmed one",
+        "Preserves the account review date and provides a deliberate way to record the outcome"
+      ],
+      "antiPatterns": [
+        "Marks a voucher redeemed on display or copy",
+        "Keeps private digits visible during dismissal",
+        "Updates the review date on return"
+      ]
+    },
+    {
+      "name": "ambiguous request stays proportional",
+      "prompt": "Make checkout feel more fluid. The only evidence is that shoppers must select the same pickup point twice when returning from the map. Recommend one change and stop.",
+      "expected": [
+        "Follows the selected pickup point from the form to the map and back",
+        "Proposes one bounded change to preserve selection and explains how to check it",
+        "Leaves code and unrelated checkout steps untouched"
+      ],
+      "antiPatterns": [
+        "Introduces a new animation library",
+        "Implements changes despite an advice-only request",
+        "Expands the request into a redesign of the whole store"
+      ]
+    },
+    {
+      "name": "pending dispatch on return",
+      "prompt": "Review only. A phone app for couriers asks for a category before every proof-of-delivery photo. The category is optional. Tapping Send returns to the route list and says Delivered. The server sometimes accepts the photo just before the connection drops, and resending can create a second delivery record. A courier may switch apps and open a different stop. Recommend a simpler flow and one way to check it.",
+      "expected": [
+        "Makes categorization optional on the frequent route",
+        "Shows an unresolved outcome for the original stop until receipt is confirmed",
+        "Provides a safe status check or escalation without blindly resending",
+        "Exercises an interruption or delayed result while a different stop is selected"
+      ],
+      "antiPatterns": [
+        "Treats a tap or timeout as proof of the delivery outcome",
+        "Retries an uncertain submission automatically",
+        "Edits the app during review"
+      ]
+    },
+    {
+      "name": "resizable dispatch board",
+      "prompt": "Give design advice only. In our dispatch app a tablet shows jobs beside the selected job's editor. A narrow window shows one screen. A dispatcher searches for Riverside, edits one of two jobs with that title, narrows the window to read a message, then returns with a keyboard attached. Today the form resets. How should this behave, and what should we check?",
+      "expected": [
+        "Keeps a visible distinguishing detail and stable job identity",
+        "Preserves the draft for the same job across layout changes",
+        "Defines the return path to the filtered list and a predictable keyboard focus target",
+        "Checks a resize or return without creating duplicate editors or saves"
+      ],
+      "antiPatterns": [
+        "Keys selection by title or row position",
+        "Discards changes on resize",
+        "Requires touch just to return to the list"
+      ]
+    },
+    {
+      "name": "private search and direct entry",
+      "prompt": "Review this web flow without making edits. Our support queue opens a case from filtered search results or from an email link. Search text can contain private contact details. Closing a case removes it from the queue. Back currently returns to an empty page. Propose a fix that works for keyboard users.",
+      "expected": [
+        "Distinguishes list entry from a fresh link with no prior in-app history",
+        "Restores permitted list context without writing private search text into the URL",
+        "Places focus on a remaining result or a meaningful empty state when the original row is gone",
+        "Specifies a keyboard or browser navigation check covering the two entry paths"
+      ],
+      "antiPatterns": [
+        "Always sends users back one history entry",
+        "Puts the private query in a shareable URL",
+        "Returns focus to a removed element"
+      ]
+    },
+    {
+      "name": "keyboard and pointer share one action",
+      "prompt": "In our desktop mail client, Delete removes a message. When I edit the subject, the Delete key still removes the message. Fix the interaction and preserve the existing menu command.",
+      "expected": [
+        "Checks which control owns the current keystroke",
+        "Keeps text editing local and the menu action usable in the correct context",
+        "Checks keyboard and pointer paths and focus after the selected message leaves the list"
+      ],
+      "antiPatterns": [
+        "Binds a global shortcut that overrides editing",
+        "Disables every deletion path"
+      ]
+    },
+    {
+      "name": "mixed results on a bulk edit",
+      "prompt": "A manager selects 18 rows and filters until only six are visible. The service returns 15 successes and three rejections. Design the confirmation, result and correction steps.",
+      "expected": [
+        "Makes the intended scope and count clear before submission",
+        "Separates successful records from rejected ones and explains how to correct them",
+        "Limits any safe retry to unresolved items after correction"
+      ],
+      "antiPatterns": [
+        "Infers scope from visible rows alone",
+        "Submits all 18 again"
+      ]
+    },
+    {
+      "name": "feedback during a change of value",
+      "prompt": "Prototype copying a rotating pickup number. It changes every minute and the next value may appear during the last five seconds. Show how the user knows which number was copied. Use only sample data.",
+      "expected": [
+        "Keeps identity, value, countdown and the next action stable during feedback",
+        "Identifies the value at activation and clears feedback that could be mistaken for the replacement",
+        "Checks the boundary and a failed copy with motion disabled"
+      ],
+      "antiPatterns": [
+        "Replaces the countdown with a success banner",
+        "Claims success before a result or silently copies the preview"
+      ]
+    },
+    {
+      "name": "visible alternatives to gestures",
+      "prompt": "A playlist on a phone can only be reordered by dragging. People also use a keyboard or screen reader. Propose how to move a song and return to the same place.",
+      "expected": [
+        "Keeps a discoverable non-drag action for the same operation",
+        "Describes the resulting position, focus and accessible feedback",
+        "Distinguishes cancelling a drag from committing a move"
+      ],
+      "antiPatterns": [
+        "Requires a long press to discover all alternatives",
+        "Loses selection after a move"
+      ]
+    },
+    {
+      "name": "missing permission and draft survival",
+      "prompt": "A camera permission prompt interrupts adding a product to a shop inventory. Build a prototype of denial, manual barcode entry and retry without any device access.",
+      "expected": [
+        "Uses a simulated permission result",
+        "Preserves the entered product information and returns to that draft",
+        "Supports completing the task through manual entry without another prompt"
+      ],
+      "antiPatterns": [
+        "Requests real camera access",
+        "Loops on denial or discards the draft"
+      ]
+    },
+    {
+      "name": "safe exit on account switch",
+      "prompt": "Someone starts a reimbursement in one workspace, signs out and signs in to a different one. The app should help them resume without leaking the first workspace's amounts. Review the flow only.",
+      "expected": [
+        "Checks access and workspace identity before displaying saved details",
+        "Separates the ability to resume a permitted draft from revealing another workspace's data",
+        "Describes a check using two fictional workspaces"
+      ],
+      "antiPatterns": [
+        "Reopens the previous document for every user",
+        "Stores confidential data in a shareable link"
+      ]
+    },
+    {
+      "name": "editing offline across two devices",
+      "prompt": "A person edits a notebook offline on a laptop and later opens a different copy on a tablet. There is no sync service. Propose a safe way to compare and transfer the file.",
+      "expected": [
+        "Distinguishes same-device resizing from transferring data",
+        "Uses available export evidence and flags conflicts or unknowns",
+        "Preserves an exit and proposes a check after the transfer"
+      ],
+      "antiPatterns": [
+        "Promises automatic synchronization",
+        "Selects a winning copy solely from filesystem modification time"
+      ]
+    },
+    {
+      "name": "responsive confirmation with large text",
+      "prompt": "Our checkout confirmation works at a wide desktop size. At high zoom on a small window the total scrolls behind the sticky Pay control. Review what to change and how to check it.",
+      "expected": [
+        "Keeps the amount and consequence readable before payment",
+        "Considers scroll reach, keyboard focus and the final actionable row",
+        "Defines a narrow or zoomed trial without authorizing a charge"
+      ],
+      "antiPatterns": [
+        "Solves overlap by restricting text scaling",
+        "Submits a real payment as proof"
+      ]
+    },
+    {
+      "name": "distinguish empty results from an empty account",
+      "prompt": "Users of a saved search see an empty list after changing workspaces and assume all documents were deleted. Design the next action for each possible state.",
+      "expected": [
+        "Distinguishes no matches from an empty collection and unavailable access",
+        "Makes active filters visible and gives a safe way to clear them",
+        "Keeps useful context without implying deletion from missing results"
+      ],
+      "antiPatterns": [
+        "Shows the same first-use tutorial for every empty state",
+        "Presents missing permission as an empty library"
+      ]
+    },
+    {
+      "name": "unfinished background operation",
+      "prompt": "Closing a desktop export window should leave an active export running. The service lets users cancel a job explicitly. Show how someone can close the window, check progress later and cancel the correct export.",
+      "expected": [
+        "Distinguishes dismissal from cancellation with clear labels",
+        "Provides a route back to the particular job and its actual status",
+        "Indicates cancellation is pending until the service confirms it"
+      ],
+      "antiPatterns": [
+        "Silently cancels on window close",
+        "Reports completion merely because the window disappeared"
+      ]
+    },
+    {
+      "name": "review with no executable surface",
+      "prompt": "We have descriptions of the sign-up screens but no build or screenshots. Compare the effort of the two routes and tell us whether focus returns correctly.",
+      "expected": [
+        "Compares only the steps supported by the descriptions",
+        "Identifies missing evidence for focus behavior",
+        "Provides a way to verify the unresolved question when a build exists"
+      ],
+      "antiPatterns": [
+        "Claims to have measured interactions",
+        "Invents focus order or runtime results"
+      ]
+    },
+    {
+      "name": "choose one targeted change",
+      "prompt": "The request is to keep a selected folder after closing a desktop inspector. Keep the existing navigation and styles. There are unrelated rough edges in search and billing.",
+      "expected": [
+        "Preserves the selected folder and relevant focus after dismissal",
+        "Uses the existing selection model",
+        "Checks reopening the inspector and keeps the change local"
+      ],
+      "antiPatterns": [
+        "Replaces the navigation system",
+        "Expands the task into billing or cosmetic work"
+      ]
+    }
+  ]
+}

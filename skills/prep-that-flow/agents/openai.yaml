@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prep That Flow"
+  short_description: "Design and verify how users start, finish and resume tasks"
+  default_prompt: "Use $prep-that-flow to simplify this task on the target platform. Follow one item through first use, repeat use and an interruption, then show how to verify the result."

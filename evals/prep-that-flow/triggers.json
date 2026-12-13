@@ -1,0 +1,52 @@
+{
+  "skill": "prep-that-flow",
+  "version": 1,
+  "positive": [
+    "Simplify our phone check-in flow for people making a first visit and people returning each week.",
+    "Prototype scanning a receipt, leaving midway through an upload, and coming back to it on mobile.",
+    "Adapt these welcome screens into a connected web flow for finding the same event pass later.",
+    "The app loses my search when I return from a customer record. Fix the mobile path from the result list through editing and Back.",
+    "Review how a person with several saved addresses can spot the right one before confirming a delivery on a phone.",
+    "Design the handheld inventory workflow so a worker can pause a count and finish it tomorrow.",
+    "Review browser Back and keyboard focus after I archive a row in a filtered queue.",
+    "Preserve a half-written invoice when our tablet switches between a split view and a narrow window.",
+    "Plan a desktop batch rename that keeps failures separate from completed items.",
+    "Build a click-through demo of an interrupted upload with working cancel and resume controls.",
+    "Simplify moving a saved project from one device to another, including the replacement decision.",
+    "Check whether the user can return to the same edit after a permission prompt closes."
+  ],
+  "negative": [
+    "Adjust only the spring and damping on the bottom sheet as I drag it.",
+    "Make the icon on this mobile button optically centered. Leave behavior alone.",
+    "Create a thirty-second launch trailer from the product screenshots.",
+    "Write the backend migration that converts shipment timestamps to UTC.",
+    "Compare three corner radii for the same search field.",
+    "Proofread the setup instructions in our contributor guide.",
+    "Write a nightly data pipeline to reconcile already submitted orders.",
+    "Draw a marketing infographic about the water cycle.",
+    "Generate an internal sequence diagram of service-to-service network traffic.",
+    "Change the menu icon stroke thickness without altering navigation."
+  ],
+  "ambiguous": [
+    {
+      "prompt": "Our app feels slow when I save. Can you help?",
+      "expected": "Check whether users wait on the network, lose evidence of progress, or face repeated decisions. Use this skill for the interaction path and recovery when the outcome is unclear."
+    },
+    {
+      "prompt": "Can we make onboarding feel like this reference?",
+      "expected": "Inspect the available reference and task. Route a connected first-use experience here. Keep a request for a single illustration or animation within that scope."
+    },
+    {
+      "prompt": "Make this screen less busy.",
+      "expected": "Identify the person's next action. Use this skill when decisions or navigation within a task cause the clutter. Leave an isolated request about spacing or typography with visual design."
+    },
+    {
+      "prompt": "Can you diagram this flow?",
+      "expected": "Use the supplied context to distinguish a user's route through an interface from a system diagram or a request about the drawing tool."
+    },
+    {
+      "prompt": "We need the same experience on every device.",
+      "expected": "Check whether the goal is visual consistency, task continuity while resizing, or synchronization across devices. Resolve any material uncertainty before assuming which state can travel."
+    }
+  ]
+}
