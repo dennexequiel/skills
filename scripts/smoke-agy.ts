@@ -5,6 +5,7 @@ import { loadSkills, repositoryRoot, skillsDirectory } from "./skill-data"
 
 const PLUGIN_MANIFEST = "plugin.json"
 const PROCESSED_SKILLS = /skills\s*:\s*(\d+) processed/
+const COMPONENT_SKILLS = /^\s*skills\s+(\d+)\s+·\s+agents\s+\d+\b/m
 const ANSI = /\[[0-9;]*m/g
 
 // Antigravity resolves a plugin from a manifest at the target root, while Claude Code reads the
@@ -27,7 +28,7 @@ try {
   if (exitCode !== 0) {
     throw new Error(`Antigravity smoke test exited with ${exitCode}:\n${output}`)
   }
-  const processed = output.match(PROCESSED_SKILLS)?.[1]
+  const processed = output.match(PROCESSED_SKILLS)?.[1] ?? output.match(COMPONENT_SKILLS)?.[1]
   if (processed === undefined) {
     throw new Error(`Antigravity did not report a processed skill count:\n${output}`)
   }
