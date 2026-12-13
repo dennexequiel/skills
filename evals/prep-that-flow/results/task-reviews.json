@@ -68,6 +68,10 @@
   "replay": {
     "followUpFromBundle": [
       {
+        "find": "When labels repeat, show a short, safe detail in both the list and the detail view so people can tell the items apart. Use a stable identifier to keep the same item selected as the list changes.\n\n",
+        "replace": ""
+      },
+      {
         "find": "If the product tracks a review date, update it only after an explicit review.",
         "replace": "Keep a separate review date independent from everyday use."
       },

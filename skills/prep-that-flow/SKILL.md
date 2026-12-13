@@ -40,6 +40,8 @@ Give every deferred control a discoverable home. Let people start without catego
 
 ## Keep The Item Recognizable
 
+When labels repeat, show a short, safe detail in both the list and the detail view so people can tell the items apart. Use a stable identifier to keep the same item selected as the list changes.
+
 Read a visual reference for what draws attention, what survives at a smaller size and what disappears when work begins. Distinguish visible details from inferred motion. Carry the useful relationship into the product's own visual language.
 
 - An illustrated pass can become a small route mark beside the same readable destination. Give it room while teaching, then give the space back to the task. Preserve a text cue for people who cannot distinguish marks or colors.

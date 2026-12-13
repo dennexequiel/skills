@@ -2,7 +2,7 @@
 
 Make a task easy to learn, quick to repeat and safe to resume. Use this skill to review a confusing step, prototype connected screens or improve an existing flow on a phone, in a browser, on a desktop or on a tablet.
 
-For example, a person searches for a job, opens it, edits a field and returns to the results. The skill follows which job is selected, what was saved and where the person can continue after an interruption.
+For example, a search returns two jobs called Riverside. A job number beside each title helps a dispatcher choose. The same number in the editor confirms which job is open. When the results change order, the selection stays with that job.
 
 ## Install
 

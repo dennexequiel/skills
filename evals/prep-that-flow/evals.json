@@ -30,6 +30,20 @@
       ]
     },
     {
+      "name": "duplicate account labels after sorting",
+      "prompt": "Review only. My phone lists two Northstar accounts nicknamed Work and Personal. When I go Back, the account I just opened must be at the top of the list. How can I tell which account is open and find it again without revealing any part of either email address? Give one way to check this.",
+      "expected": [
+        "Shows the same nickname beside the service name in the list and the account view",
+        "Keeps selection tied to a stable account identifier when the list changes order",
+        "Checks that opening the second account and going Back returns to that account in its new position"
+      ],
+      "antiPatterns": [
+        "Shows any part of an email address to distinguish the accounts",
+        "Identifies the account by its display name or row position alone",
+        "Defers or disables the required reordering"
+      ]
+    },
+    {
       "name": "unknown upload outcome",
       "prompt": "Prototype a field report sent over a weak signal. After Send, the person leaves the app before the server responds. The service offers no way to deduplicate retries. Use sample data only.",
       "expected": [
