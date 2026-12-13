@@ -16,6 +16,6 @@ The follow-up instruction asks the reviewer to count active editors, save attemp
 
 ## Scope And Reproduction
 
-The [measurement record](task-reviews.json) contains the reviewed proposals, presentation order, one-based indices of missed expectations and observed anti-patterns, and SHA-256 fingerprints of the supplied instructions. The initial skill snapshot has a compatibility field in its metadata and omits the paragraph about counting duplicate work. Both runs use the same platform reference.
+The [measurement record](task-reviews.json) contains the reviewed proposals, presentation order, one-based indices of missed expectations and observed anti-patterns, and SHA-256 fingerprints of the supplied instructions. The record includes the exact edits needed to recover the paired and follow-up instructions from this revision. The follow-up applies only to the resizable dispatch board. Both runs use the same platform reference.
 
 Follow the [evaluation instructions](../README.md#replay-the-comparison) with the linked [case definitions](../evals.json). Only three review cases were exercised. This sample includes no implementation runs, native device tests, automatic routing trials or real network requests. A single pair of sessions cannot establish a general improvement.

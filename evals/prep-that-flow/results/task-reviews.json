@@ -62,6 +62,29 @@
     "initialSkill": "6128bd18b9adec832156e6447bc54d03f082de1b2aa91341e7e6865156931fdb",
     "followUpSkill": "11981d785854891e474a95eba7ee7e86d55e98f6568f748171d3800e9f0f336b",
     "platformReference": "30697291953b33339b55fccc103bf7f10ef750b07815e56c8c4a1d4a3f395439",
-    "caseDefinitions": "ce2297d9c4a56d3bc8234f44b03b3e93d20a82ae1f4cea48b7896594fdbe70f8"
+    "caseDefinitions": "ce2297d9c4a56d3bc8234f44b03b3e93d20a82ae1f4cea48b7896594fdbe70f8",
+    "proposalsAndScores": "d516e7de3942a25bf47b373d6124a775f6a331b88091484357c0d7bddb99e9f3"
+  },
+  "replay": {
+    "followUpFromBundle": [
+      {
+        "find": "If the product tracks a review date, update it only after an explicit review.",
+        "replace": "Keep a separate review date independent from everyday use."
+      },
+      {
+        "find": "Use fictional records in an isolated test environment for retries, rapid activation and replacement checks. Keep external effects simulated unless the user has authorized the specific operation and destination. If you cannot isolate the action, stop before submitting and describe the unverified step.\n\n",
+        "replace": ""
+      }
+    ],
+    "initialFromFollowUp": [
+      {
+        "find": "license: MIT\nmetadata:",
+        "replace": "license: MIT\ncompatibility: Portable instructions for Agent Skills hosts. Interaction checks need an available preview or the appropriate device.\nmetadata:"
+      },
+      {
+        "find": "When a resize or retry could duplicate work, count active editors for the selected item before and after the change. Observe save attempts and confirmed writes separately. A single updated row can hide two writes. If the relevant events are unavailable, say which check is still open.\n\n",
+        "replace": ""
+      }
+    ]
   }
 }

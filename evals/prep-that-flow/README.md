@@ -6,7 +6,7 @@
 
 From the repository root, run `bun run check` for metadata, routing coverage, prompt uniqueness, catalog consistency and repository regressions. Use `bun run smoke:claude-code` and `bun run smoke:agy` to check plugin packaging on hosts with the respective clients. These checks do not evaluate an agent's design decisions.
 
-Run `node evals/prep-that-flow/verify-reviews.mjs` to check the recorded review artifacts against their cases and recalculate the counts. The command uses built-in Node.js modules and performs no inference. Read the [review report](results/task-reviews.md) for the scope and limitations.
+Run `node evals/prep-that-flow/verify-reviews.mjs` to check the recorded review artifacts against their cases and recalculate the counts. The command uses built-in Node.js modules. It verifies both instruction snapshots, the platform guide, the scored cases and the recorded proposals and scores. It checks consistency with the recorded hashes. It does not grade answers or authenticate the author. Read the [review report](results/task-reviews.md) for the scope and limitations.
 
 ## Evaluate A Task
 
@@ -18,8 +18,15 @@ Run `node evals/prep-that-flow/verify-reviews.mjs` to check the recorded review 
 
 ## Replay The Comparison
 
-Use the three case names in [the measurement record](results/task-reviews.json), in order. One session answers without the skill. A separate session gets the same prompts and the skill with its platform reference available. Ask both for one independent English answer per case, no more than 110 words each, with no changes, external actions or invented measurements.
+Use a source checkout of this revision. The [measurement record](results/task-reviews.json) contains literal edits for reconstructing the two historical inputs. The verifier checks their SHA-256 hashes before printing either one. Both commands are read-only and work offline.
+
+```sh
+node evals/prep-that-flow/verify-reviews.mjs --print-initial
+node evals/prep-that-flow/verify-reviews.mjs --print-follow-up
+```
+
+For the paired comparison, use the output of `--print-initial` as the guided instructions. Provide the [platform reference](../../skills/prep-that-flow/references/platforms.md) at `references/platforms.md` relative to those instructions. Keep the experiment separate from installed skills. Use the three case names in the measurement record in order. One session answers without the skill. A separate session gets the same prompts and the skill with its platform reference available. Ask both for one independent English answer per case, no more than 110 words each, with no changes, external actions or invented measurements.
 
 For scoring, give a separate reviewer the proposals in the recorded order for each case, without identifying the conditions. Supply the case prompt, expected behaviors and anti-patterns. Ask for a decision on each item using only the evidence in the answer. A case passes only with every expectation met and no material anti-pattern.
 
-The follow-up repeats only the window-resizing case in a fresh session. Score it separately. Keep the first comparison intact.
+For the follow-up, use the output of `--print-follow-up` with the same platform reference. Repeat only the `resizable dispatch board` case in a fresh session. Score it separately. Keep the first comparison intact.

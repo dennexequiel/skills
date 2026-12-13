@@ -58,13 +58,15 @@ For a consequential action, distinguish what the person requested, what changed 
 | Confirmed failure | Upload failed | Preserve the draft, identify a useful correction and retry safely |
 | Confirmed success | Report received | Identify the accepted item and update its other views |
 
-Derive states from the real system. A delayed response must update the item that initiated the request, even after selection changes. If the outcome is unknowable, say what remains uncertain and how someone can check. Keep a separate review date independent from everyday use.
+Derive states from the real system. A delayed response must update the item that initiated the request, even after selection changes. If the outcome is unknowable, say what remains uncertain and how someone can check. If the product tracks a review date, update it only after an explicit review.
 
 Specify what Back, dismissal, cancel and re-entry preserve. Separate closing a view from cancelling an operation. Retain safe context such as a query, selected item, scroll position or draft. Respect access changes, expiration and privacy rules before restoring content. Explain any unavoidable loss before the person commits.
 
 For platform-specific decisions and checks, use the relevant section of [Platform behavior](references/platforms.md). Adapt navigation and input to the actual surface. Do not assume that resizing a window or moving between devices transfers state.
 
 ## Verify The Outcome
+
+Use fictional records in an isolated test environment for retries, rapid activation and replacement checks. Keep external effects simulated unless the user has authorized the specific operation and destination. If you cannot isolate the action, stop before submitting and describe the unverified step.
 
 Walk the ordinary path and interrupt the step with the greatest consequence. Return through a route the person can actually use. Try a similar-looking item, empty results, a failed action or a rapid second activation when relevant. Check visible state, stored state and external effects separately wherever observable.
 
