@@ -2,6 +2,7 @@ import { invalidateMilestoneDependents } from "./milestones"
 import {
   criterionHasCurrentException,
   criterionHasCurrentProof,
+  evidenceCoverage,
 } from "./proof"
 import type {
   AceState,
@@ -98,10 +99,7 @@ export function recordEvidence(
     )
       continue
     const entry: Evidence = {
-      id: nextID("E", [
-        ...output.currentEvidence,
-        ...output.evidenceHistory,
-      ]),
+      id: nextID("E", [...output.currentEvidence, ...output.evidenceHistory]),
       criterionIDs: [criterionID],
       method,
       result,
@@ -117,19 +115,28 @@ export function recordEvidence(
     const currentForCriterion = currentEvidence.filter((item) =>
       item.criterionIDs.includes(criterionID),
     )
-    const allPassed = currentForCriterion.every(
-      (item) =>
-        item.result === "passed" &&
-        item.sourceIdentity === output.source.value &&
-        !item.invalidatedAt,
-    )
     const criterion = output.criteria.find((item) => item.id === criterionID)!
-    const nextState: CriterionState = allPassed
+    const evidenceIDs = currentForCriterion.map((evidence) => evidence.id)
+    const { passed, missing, failed } = evidenceCoverage(
+      { ...criterion, evidenceIDs },
+      currentForCriterion,
+      output.source.value,
+    )
+    const nextState: CriterionState = passed
       ? "satisfied"
       : criterion.exception?.sourceIdentity === output.source.value &&
           criterion.exception.criterionText === criterion.text
         ? "accepted-exception"
         : "active"
+    let reason: string | undefined
+    if (nextState === "accepted-exception")
+      reason = criterion.exception?.limitation
+    if (nextState === "active") {
+      if (failed.length) reason = `Failed checks: ${failed.join(", ")}`
+      else if (missing.length)
+        reason = `Needs current passing evidence for ${missing.join(", ")}`
+      else reason = evidenceSummary
+    }
     output = {
       ...output,
       criteria: output.criteria.map((item) =>
@@ -137,10 +144,10 @@ export function recordEvidence(
           ? {
               ...item,
               state: nextState,
-              evidenceIDs: currentForCriterion.map((evidence) => evidence.id),
-              verifiedSourceIdentity: entry.sourceIdentity,
-              verifiedAt: time,
-              reason: allPassed ? undefined : evidenceSummary,
+              evidenceIDs,
+              verifiedSourceIdentity: passed ? entry.sourceIdentity : undefined,
+              verifiedAt: passed ? time : undefined,
+              reason,
             }
           : item,
       ),

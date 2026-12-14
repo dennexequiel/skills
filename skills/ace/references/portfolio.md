@@ -37,7 +37,7 @@ Name shared foundations before parallel work begins. Assign one owner for shared
 
 ## Scope Changes
 
-Classify later requests using [routing.md](routing.md). A new child requires an explicit `mission-revision`; adding it silently makes completion depend on a moving target. `criterion-feedback` may change a child's implementation without adding an outcome, but affected evidence becomes stale.
+A new child requires an explicit `mission-revision`. Feedback may change a child's implementation within scope. Recheck any evidence that depends on the change.
 
 Removing a child also requires a revision. Preserve the retired child and the reason in history so the parent handoff remains interpretable.
 

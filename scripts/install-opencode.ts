@@ -1,38 +1,28 @@
 import { cp, mkdir, mkdtemp, readFile, rename, rm, stat } from "node:fs/promises"
 import { homedir, tmpdir } from "node:os"
-import { basename, dirname, join, resolve } from "node:path"
+import { basename, dirname, join } from "node:path"
+import { openCodeFiles, openCodeMajor } from "./opencode"
+import { repositoryRoot } from "./skill-data"
 
 const FORCE_OPTION = "--force"
 const HELP_OPTION = "--help"
 const PLUGIN_PACKAGE = "@opencode-ai/plugin"
-const REPOSITORY_ROOT = resolve(import.meta.dir, "..")
 const CONFIG_ROOT = process.env.OPENCODE_CONFIG_DIR ?? join(homedir(), ".config", "opencode")
 const CONFIG_PACKAGE_PATH = join(CONFIG_ROOT, "package.json")
 const OPTIONS = process.argv.slice(2)
-const SKILL_SOURCE = join(REPOSITORY_ROOT, "skills", "ace")
-const COMMAND_SOURCE = join(REPOSITORY_ROOT, "adapters", "opencode", "command", "ace.md")
-const PLUGIN_ENTRY = join(REPOSITORY_ROOT, "adapters", "opencode", "plugin", "ace.ts")
-const SKILL_DESTINATION = join(CONFIG_ROOT, "skills", "ace")
-const COMMAND_DESTINATION = join(CONFIG_ROOT, "commands", "ace.md")
+const PLUGIN_ENTRY = join(repositoryRoot, "adapters", "opencode", "plugin", "ace.ts")
 const PLUGIN_DESTINATION = join(CONFIG_ROOT, "plugins", "ace.ts")
-const MANAGED_DESTINATIONS = [
-  SKILL_DESTINATION,
-  COMMAND_DESTINATION,
-  PLUGIN_DESTINATION,
-] as const
 
 const unknownOptions = OPTIONS.filter((option) => option !== FORCE_OPTION && option !== HELP_OPTION)
 if (unknownOptions.length) throw new Error(`Unknown option: ${unknownOptions.join(", ")}`)
 if (OPTIONS.includes(HELP_OPTION)) {
   console.log("Usage: bun run install:opencode [--force]")
+  console.log("Installs both skills and commands. OpenCode 1 also gets the Ace automation plugin.")
   process.exit(0)
 }
 const force = OPTIONS.includes(FORCE_OPTION)
-const repositoryPackage = JSON.parse(await readFile(join(REPOSITORY_ROOT, "package.json"), "utf8")) as {
-  devDependencies?: Record<string, string>
-}
-const requiredPluginVersion = repositoryPackage.devDependencies?.[PLUGIN_PACKAGE]
-if (!requiredPluginVersion) throw new Error(`${PLUGIN_PACKAGE} must be pinned in the repository devDependencies`)
+const skills = openCodeFiles(CONFIG_ROOT)
+const portable = (await openCodeMajor()) === 2
 
 function isMissingFileError(error: unknown): boolean {
   return (error as { code?: string }).code === "ENOENT"
@@ -65,44 +55,54 @@ async function replaceManagedDestination(source: string, destination: string): P
 
 if (!force) {
   const conflicts: string[] = []
-  for (const destination of MANAGED_DESTINATIONS) {
+  const destinations = skills.map(([, destination]) => destination)
+  if (!portable) destinations.push(PLUGIN_DESTINATION)
+  for (const destination of destinations) {
     if (await stat(destination).catch(() => undefined)) conflicts.push(destination)
   }
   if (conflicts.length) {
-    throw new Error(`Ace installation would overwrite:\n${conflicts.join("\n")}\nRe-run with --force after reviewing them.`)
+    throw new Error(
+      `OpenCode installation would overwrite:\n${conflicts.join("\n")}\nRe-run with --force after reviewing them.`,
+    )
   }
 }
 
-const configPackage = JSON.parse(await readFile(CONFIG_PACKAGE_PATH, "utf8").catch((error: unknown) => {
-  if (isMissingFileError(error)) return "{}"
-  throw error
-})) as {
-  dependencies?: Record<string, string>
-  devDependencies?: Record<string, string>
-}
-const installedPluginVersion = configPackage.dependencies?.[PLUGIN_PACKAGE]
-  ?? configPackage.devDependencies?.[PLUGIN_PACKAGE]
+async function buildPlugin(buildDirectory: string): Promise<string> {
+  const repositoryPackage = JSON.parse(await readFile(join(repositoryRoot, "package.json"), "utf8")) as {
+    devDependencies?: Record<string, string>
+  }
+  const requiredPluginVersion = repositoryPackage.devDependencies?.[PLUGIN_PACKAGE]
+  if (!requiredPluginVersion) throw new Error(`${PLUGIN_PACKAGE} must be pinned in the repository devDependencies`)
+  const configPackage = JSON.parse(
+    await readFile(CONFIG_PACKAGE_PATH, "utf8").catch((error: unknown) => {
+      if (isMissingFileError(error)) return "{}"
+      throw error
+    }),
+  ) as {
+    dependencies?: Record<string, string>
+    devDependencies?: Record<string, string>
+  }
+  const installedPluginVersion =
+    configPackage.dependencies?.[PLUGIN_PACKAGE] ?? configPackage.devDependencies?.[PLUGIN_PACKAGE]
 
-if (installedPluginVersion && installedPluginVersion !== requiredPluginVersion) {
-  throw new Error(
-    `${CONFIG_ROOT} uses ${PLUGIN_PACKAGE}@${installedPluginVersion}; Ace requires ${requiredPluginVersion}. ` +
-    "Review the OpenCode package compatibility before changing it.",
-  )
-}
+  if (installedPluginVersion && installedPluginVersion !== requiredPluginVersion) {
+    throw new Error(
+      `${CONFIG_ROOT} uses ${PLUGIN_PACKAGE}@${installedPluginVersion}; Ace requires ${requiredPluginVersion}. ` +
+        "Review the OpenCode package compatibility before changing it.",
+    )
+  }
 
-if (!installedPluginVersion) {
-  await mkdir(CONFIG_ROOT, { recursive: true })
-  const install = Bun.spawn(["bun", "add", "--exact", `${PLUGIN_PACKAGE}@${requiredPluginVersion}`], {
-    cwd: CONFIG_ROOT,
-    stdin: "inherit",
-    stdout: "inherit",
-    stderr: "inherit",
-  })
-  if (await install.exited !== 0) throw new Error(`Could not install ${PLUGIN_PACKAGE}@${requiredPluginVersion}`)
-}
+  if (!installedPluginVersion) {
+    await mkdir(CONFIG_ROOT, { recursive: true })
+    const install = Bun.spawn(["bun", "add", "--exact", `${PLUGIN_PACKAGE}@${requiredPluginVersion}`], {
+      cwd: CONFIG_ROOT,
+      stdin: "inherit",
+      stdout: "inherit",
+      stderr: "inherit",
+    })
+    if ((await install.exited) !== 0) throw new Error(`Could not install ${PLUGIN_PACKAGE}@${requiredPluginVersion}`)
+  }
 
-const buildDirectory = await mkdtemp(join(tmpdir(), "ace-opencode-build-"))
-try {
   const build = await Bun.build({
     entrypoints: [PLUGIN_ENTRY],
     external: [PLUGIN_PACKAGE],
@@ -116,12 +116,14 @@ try {
     )
   const bundledPlugin = join(buildDirectory, "ace.ts")
   await Bun.write(bundledPlugin, build.outputs[0]!)
-  const managedCopies = [
-    [SKILL_SOURCE, SKILL_DESTINATION],
-    [COMMAND_SOURCE, COMMAND_DESTINATION],
-    [bundledPlugin, PLUGIN_DESTINATION],
-  ] as const
+  console.log(`Verified ${PLUGIN_PACKAGE}@${requiredPluginVersion}`)
+  return bundledPlugin
+}
 
+const buildDirectory = await mkdtemp(join(tmpdir(), "skills-opencode-build-"))
+try {
+  const managedCopies: (readonly [string, string])[] = [...skills]
+  if (!portable) managedCopies.push([await buildPlugin(buildDirectory), PLUGIN_DESTINATION])
   for (const [source, destination] of managedCopies) {
     if (force) {
       await replaceManagedDestination(source, destination)
@@ -134,6 +136,9 @@ try {
   await rm(buildDirectory, { force: true, recursive: true })
 }
 
-console.log(`Installed Ace in ${CONFIG_ROOT}`)
-console.log(`Verified ${PLUGIN_PACKAGE}@${requiredPluginVersion}`)
-console.log("Restart OpenCode to load the adapter, then run /ace status to verify discovery.")
+console.log(`Installed Check That Work and Ace in ${CONFIG_ROOT}`)
+console.log(
+  portable
+    ? "OpenCode 2 uses portable commands. Existing plugins and saved missions are untouched."
+    : "Restart OpenCode 1 and run /ace status to verify the adapter.",
+)

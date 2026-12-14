@@ -4,14 +4,26 @@
     {
       "name": "ace",
       "displayName": "Ace",
-      "description": "Use for explicit Ace requests or requests to own a bounded deliver, learn, explore, or decide mission. Route substantial work as a single or portfolio mission when it needs recovery across interruptions, external waits, or dependent milestones. Default to the normal workflow for ordinary work that fits one focused session. Ace may first bound an open-ended request when mission ownership is requested.",
-      "summary": "Own a bounded mission through evidence-backed completion while preserving user judgment and authority.",
-      "status": "stable",
+      "description": "Use only for an explicit Ace invocation or an existing Ace mission. Supports deliver, learn, explore and decide. Skip standalone completion reviews, ordinary work, and questions about the name or installation.",
+      "summary": "Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews.",
+      "status": "deprecated",
       "areas": [
         "workflow",
         "autonomy"
       ],
       "path": "skills/ace"
+    },
+    {
+      "name": "check-that-work",
+      "displayName": "Check That Work",
+      "description": "Verify existing work against the original request, issue, acceptance criteria or handoff. Use for a completion audit, a disputed \"done\" claim, or an explicit request to track and prove requirements during delivery. Skip routine edits, general code review, brainstorming, and status questions that need no fresh checks. Leave existing Ace missions with Ace.",
+      "summary": "Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof.",
+      "status": "experimental",
+      "areas": [
+        "workflow",
+        "verification"
+      ],
+      "path": "skills/check-that-work"
     },
     {
       "name": "prep-that-doc",

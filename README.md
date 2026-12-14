@@ -4,7 +4,7 @@
 
 Agent skills that come with receipts. No skill here asks you to take its word.
 
-Most agent skills are a prompt in a folder. These ship with behavior evaluations, routing fixtures that test both sides of the activation boundary, and a validation suite that fails the build when a skill drifts from its contract. Each one states when it should not activate, and none of them let an agent claim success without evidence.
+Each skill explains when to use it and what evidence supports a result. Evaluation scenarios cover when to activate, when to stay out of the way, and how to handle missing checks. Repository tests validate packaging and the behavior of the included tools.
 
 Every skill is independently installable and keeps its portable instructions separate from optional host integrations.
 
@@ -13,7 +13,8 @@ Every skill is independently installable and keeps its portable instructions sep
 <!-- catalog:start -->
 | Skill | Status | Areas | Purpose |
 | --- | --- | --- | --- |
-| [Ace](skills/ace/) | stable | workflow, autonomy | Own a bounded mission through evidence-backed completion while preserving user judgment and authority. |
+| [Ace](skills/ace/) | deprecated | workflow, autonomy | Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews. |
+| [Check That Work](skills/check-that-work/) | experimental | workflow, verification | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. |
 | [Prep That Doc](skills/prep-that-doc/) | stable | documentation, writing | Review engineering Markdown with document-aware rules, protected content, and evidence before edits. |
 | [Prep That Flow](skills/prep-that-flow/) | experimental | interface, interaction-design, usability | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. |
 | [Prep That Slide](skills/prep-that-slide/) | experimental | presentations, documents, design | Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools. |
