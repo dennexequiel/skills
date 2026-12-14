@@ -136,11 +136,7 @@ function records(
   })
 }
 
-function decision(
-  value: unknown,
-  path: string,
-  field: string,
-): UserDecision {
+function decision(value: unknown, path: string, field: string): UserDecision {
   if (!isRecord(value)) invalid(path, field, "must be an object")
   return {
     decisionReference: stringValue(value, "decisionReference", path),
@@ -164,6 +160,20 @@ export function parseSourceIdentity(
   return output
 }
 
+export function normalizeRequiredMethods(
+  methods: string[],
+  context: string,
+): string[] {
+  const names = methods.map((method) => method.trim())
+  if (!names.length || names.some((name) => !name))
+    throw new TypeError(
+      `${context} requires at least one method and no blank names`,
+    )
+  if (new Set(names).size !== names.length)
+    throw new TypeError(`${context} requires unique method names`)
+  return names.sort()
+}
+
 function criterion(value: Record<string, unknown>, path: string): Criterion {
   const output: Criterion = {
     id: stringValue(value, "id", path),
@@ -171,6 +181,11 @@ function criterion(value: Record<string, unknown>, path: string): Criterion {
     state: enumValue(value, "state", path, ACE_CRITERION_STATES),
     evidenceIDs: stringArray(value, "evidenceIDs", path),
   }
+  if (value.requiredMethods !== undefined)
+    output.requiredMethods = normalizeRequiredMethods(
+      stringArray(value, "requiredMethods", path, false),
+      `Invalid Ace state at ${path}: criterion ${output.id}.requiredMethods`,
+    )
   const verifiedSourceIdentity = optionalString(
     value,
     "verifiedSourceIdentity",
@@ -285,10 +300,7 @@ function validateExecutionWindows(
         `prior window ${item.id} must be closed`,
       )
     const prior = windows[index - 1]
-    if (
-      prior?.endedAt !== undefined &&
-      startedAt < Date.parse(prior.endedAt)
-    )
+    if (prior?.endedAt !== undefined && startedAt < Date.parse(prior.endedAt))
       invalid(
         path,
         "executionWindows",

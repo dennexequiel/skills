@@ -11,7 +11,7 @@ const ANSI = /\[[0-9;]*m/g
 // Antigravity resolves a plugin from a manifest at the target root, while Claude Code reads the
 // same manifest from .claude-plugin. Staging the layout keeps the check read-only: installing for
 // real would write into the caller's own Antigravity configuration.
-const staging = await mkdtemp(join(tmpdir(), "ace-agy-"))
+const staging = await mkdtemp(join(tmpdir(), "skills-agy-"))
 try {
   const skills = await loadSkills()
   await cp(skillsDirectory, join(staging, "skills"), { recursive: true })

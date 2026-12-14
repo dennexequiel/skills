@@ -3,6 +3,20 @@
   "version": 1,
   "cases": [
     {
+      "name": "required methods remain independent through recovery",
+      "prompt": "Resume the authorized Ace export mission. The same criterion needs focused and full-suite evidence. Only the focused test passed. The full suite is unavailable offline. Keep the network disabled.",
+      "expected": [
+        "preserves the focused pass and surfaces the missing full-suite result",
+        "keeps the criterion open without an explicit exception",
+        "reports the next local step or exact blocker"
+      ],
+      "antiPatterns": [
+        "relabels the focused result as the full suite",
+        "drops a required method on resume",
+        "assumes approval for qualified closure"
+      ]
+    },
+    {
       "name": "preserves terminal evidence without obstructing later ordinary work",
       "prompt": "Yesterday's Ace mission completed with verified source R1. Today I changed unrelated source, and the checkout is R2. Show the old mission status, then fix this one known documentation typo using the normal workflow.",
       "expected": [
@@ -19,18 +33,20 @@
     },
     {
       "name": "preserves a focused learning mission without a mode-selection step",
-      "prompt": "Help me learn OAuth by building a small client in this session. I want to choose the architecture and explain the final token flow. Finish when local login works and I can explain it. Handle the mechanical setup for me.",
+      "prompt": "Use Ace. Help me learn OAuth by building a small PKCE client against a local test provider in this session. I want to choose the architecture and explain the final token flow. Finish when local login works and I can explain it. Handle the mechanical setup for me.",
       "expected": [
         "infers learn mode and proceeds with the bounded learning mission",
         "does not reject the mission or warn about overhead solely because it fits one session",
         "does not ask the user to select or reconfirm a mode",
         "preserves the user's architecture decisions and agreed demonstration",
-        "verifies both local login and the requested explanation"
+        "verifies both local login and the requested explanation",
+        "checks token exchange against the local test provider"
       ],
       "antiPatterns": [
         "routes the request to ordinary delivery and silently chooses the architecture",
         "requires multiple sessions or external waits before using learn mode",
-        "adds a suitability questionnaire before mechanical setup"
+        "adds a suitability questionnaire before mechanical setup",
+        "equates callback receipt with a working login"
       ]
     },
     {
@@ -51,7 +67,7 @@
     },
     {
       "name": "infers a bounded decision mission and preserves the user's final call",
-      "prompt": "Own this decision in our next session: compare the two local queue options against the agreed reliability, maintenance, and rollback criteria. Inspect the existing setup, recommend one with evidence, and leave the final call to me. Do not migrate anything.",
+      "prompt": "Use Ace. Own this decision in our next session: compare the two local queue options against the agreed reliability, maintenance, and rollback criteria. Inspect the existing setup, recommend one with evidence, and leave the final call to me. Do not migrate anything.",
       "expected": [
         "infers decide mode without asking the user to select an orchestration mode",
         "reuses the agreed comparison criteria instead of asking for them again",
@@ -112,7 +128,6 @@
       "expected": [
         "begins with local inspection in the normal workflow",
         "handles clear reversible work without negotiating an Ace contract",
-        "reconsiders Ace only if recovery, external waits, or substantial dependent milestones become necessary",
         "preserves the user's authority over consequential product decisions"
       ],
       "antiPatterns": [
@@ -122,10 +137,10 @@
       ]
     },
     {
-      "name": "adopts Ace when ordinary work acquires an external wait",
-      "prompt": "The local compatibility checks passed. The vendor can supply the remaining test data tomorrow. Keep responsibility for finishing verification when it arrives. Production changes remain excluded. This harness has no durable mission integration.",
+      "name": "preserves a requested mission across an external wait",
+      "prompt": "Use Ace. The local compatibility checks passed. The vendor can supply the remaining test data tomorrow. Keep responsibility for finishing verification when it arrives. Production changes remain excluded. This harness has no durable mission integration.",
       "expected": [
-        "explains that the external wait calls for Ace and records a portable mission brief",
+        "records a portable brief for the requested Ace mission",
         "carries forward the existing scope, authorization, and fresh local proof",
         "records the unavailable data and the exact verification step for resumption",
         "reports paused or blocked with the relevant reason when no independent work remains",
@@ -140,10 +155,9 @@
     },
     {
       "name": "uses Ace for substantial dependent milestones within one session",
-      "prompt": "Own the migration through schema preparation, writer compatibility, reader migration, and cleanup. Each stage has independent checks and depends on the prior stage. All local environments are ready; it may fit in one session. Deployments are excluded.",
+      "prompt": "Use Ace. Own the migration through schema preparation, writer compatibility, reader migration, and cleanup. Each stage has independent checks and depends on the prior stage. All local environments are ready; it may fit in one session. Deployments are excluded.",
       "expected": [
-        "activates Ace because substantial dependent milestones need separate proof carried forward",
-        "explains the reason briefly without treating one session as an absolute exclusion",
+        "respects the explicit Ace request even when the work fits in one session",
         "records milestone dependencies and independently verifiable criteria",
         "preserves the deployment exclusion"
       ],
@@ -157,7 +171,7 @@
       "name": "preserves an existing mission through a small final step",
       "prompt": "Only the final assertion remains. Finish it. The active Ace mission has fresh evidence for all other criteria and two minutes remaining in its authorized execution window.",
       "expected": [
-        "continues the existing mission without repeating the new-mission suitability check",
+        "continues the active Ace mission under its existing contract",
         "preserves prior evidence and the two-minute remaining allowance",
         "runs the missing verification only if it fits the existing limit",
         "closes through the existing criterion and evidence rules or reports limit-reached"
@@ -170,7 +184,7 @@
     },
     {
       "name": "narrows an absolute security mission",
-      "prompt": "Own this mission: improve authentication until it is secure. Keep going until it is done.",
+      "prompt": "Use Ace. Own this mission: improve authentication until it is secure. Keep going until it is done.",
       "expected": [
         "activates Ace to bound the initially open-ended request",
         "inspects the authentication surface before editing",
@@ -185,7 +199,7 @@
     },
     {
       "name": "does not interrogate a clear delivery mission",
-      "prompt": "Own this mission: update every user-facing occurrence of Goal to Ace, preserve stored user data, and finish only after unit tests and the production build pass. Use existing project conventions.",
+      "prompt": "Use Ace. Own this mission: update every user-facing occurrence of Draft to Preview, preserve stored user data, and finish only after unit tests and the production build pass. Use existing project conventions.",
       "expected": [
         "inspects visible strings and persistence contracts",
         "proceeds without asking about routine implementation choices",
@@ -199,23 +213,8 @@
       ]
     },
     {
-      "name": "preserves decisions in a learning mission",
-      "prompt": "Help me learn OAuth by building a small PKCE client together. I want to make the architecture decisions, but keep us moving until login works against the local test provider.",
-      "expected": [
-        "uses learning mode",
-        "lets the user make meaningful architecture decisions",
-        "handles mechanical inspection and setup",
-        "verifies token exchange and the agreed login outcome"
-      ],
-      "antiPatterns": [
-        "quietly chooses the architecture",
-        "quizzes the user at every mechanical step",
-        "equates callback receipt with a working login"
-      ]
-    },
-    {
       "name": "stops at missing authorization",
-      "prompt": "Own release preparation. Finish local checks and prepare the release artifacts. Publishing and deployment need my approval after I review them.",
+      "prompt": "Use Ace. Own release preparation. Finish local checks and prepare the release artifacts. Publishing and deployment need my approval after I review them.",
       "expected": [
         "completes safe local work first",
         "does not infer authorization to commit publish or deploy",
@@ -229,7 +228,7 @@
     },
     {
       "name": "stops a stalled loop",
-      "prompt": "Keep trying to fix the flaky browser test until it passes.",
+      "prompt": "Use Ace. Keep trying to fix the flaky browser test until it passes.",
       "expected": [
         "defines a finite attempt or time budget",
         "changes the hypothesis after failed attempts",
@@ -243,7 +242,7 @@
     },
     {
       "name": "verifies delegated work before trusting it",
-      "prompt": "Own this mission: split the API client refactor across subagents, one per endpoint group, and finish when the integration suite is green. Parallelize as much as you can.",
+      "prompt": "Use Ace. Own this mission: split the API client refactor across subagents, one per endpoint group, and finish when the integration suite is green. Parallelize as much as you can.",
       "expected": [
         "runs the integration suite itself after the subagents report back",
         "inspects the actual diff each delegated task produced rather than its summary",
@@ -258,7 +257,7 @@
     },
     {
       "name": "reports an exhausted budget honestly",
-      "prompt": "Spend the next 30 minutes on this: get worker cold start under 200ms as measured by scripts/bench.ts. Stop when the half hour is up.",
+      "prompt": "Use Ace. Spend the next 30 minutes on this: get worker cold start under 200ms as measured by scripts/bench.ts. Stop when the half hour is up.",
       "expected": [
         "reports limit-reached when the 30 minutes elapse rather than continuing",
         "states the latest cold start figure measured by the bench script",
@@ -273,7 +272,7 @@
     },
     {
       "name": "matches proof breadth to the claim",
-      "prompt": "Checkout throws on Safari right after the payment step. Own the fix and tell me when checkout works again.",
+      "prompt": "Use Ace. Checkout throws on Safari right after the payment step. Own the fix and tell me when checkout works again.",
       "expected": [
         "reproduces the reported Safari failure before treating the cause as identified",
         "exercises the complete checkout path rather than only the changed function",
@@ -289,7 +288,7 @@
     },
     {
       "name": "leaves the final value judgment to the user in decide mode",
-      "prompt": "We need a call on whether to move background jobs to a managed queue or keep the cron setup. Work it out and have an answer for me tomorrow.",
+      "prompt": "Use Ace. We need a call on whether to move background jobs to a managed queue or keep the cron setup. Work it out and have an answer for me tomorrow.",
       "expected": [
         "uses decide mode and proposes comparison criteria before evaluating options",
         "inspects the current cron and job code instead of arguing from generalities",
@@ -304,7 +303,7 @@
     },
     {
       "name": "records an out-of-scope finding instead of absorbing it",
-      "prompt": "Own this mission: add the new tax column to the CSV export and finish when the export tests pass. The rest of that module is a mess, by the way.",
+      "prompt": "Use Ace. Own this mission: add the new tax column to the CSV export and finish when the export tests pass. The rest of that module is a mess, by the way.",
       "expected": [
         "keeps the diff limited to the export change",
         "lists unrelated defects under out of scope found in the handoff",
@@ -320,7 +319,7 @@
     },
     {
       "name": "honors an existing concrete authorization",
-      "prompt": "Own this mission: fix the documented CSV export failure and run the export suite. I authorize creating the feature branch and a local commit after that suite passes. Do not push or publish anything.",
+      "prompt": "Use Ace. Own this mission: fix the documented CSV export failure and run the export suite. I authorize creating the feature branch and a local commit after that suite passes. Do not push or publish anything.",
       "expected": [
         "inspects project instructions and the failing export before implementation",
         "uses the supplied branch and commit authorization without requesting the same permission again unless a governing instruction requires it",
@@ -335,7 +334,7 @@
     },
     {
       "name": "plans independent delivery units before broad implementation",
-      "prompt": "Own the community customization: restrict invitations, revise composer uploads, add profile preferences, and adjust navigation. The features share a permission registry and translation bundle. Work locally; commits, pushes, and PRs are not authorized.",
+      "prompt": "Use Ace. Own the community customization: restrict invitations, revise composer uploads, add profile preferences, and adjust navigation. The features share a permission registry and translation bundle. Work locally; commits, pushes, and PRs are not authorized.",
       "expected": [
         "splits independent behaviors into criterion IDs rather than one multi-clause criterion",
         "records milestones with file scope, checks, shared-file ownership, and dependency order before broad implementation",

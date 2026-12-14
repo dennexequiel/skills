@@ -12,8 +12,10 @@ import {
   closeQualifiedMilestones,
   criterionHasCurrentProof,
   currentAceState,
+  evidenceCoverage,
   invalidateForSourceChange,
   invalidateMilestoneDependents,
+  normalizeRequiredMethods,
   parseAceState,
   parseSourceIdentity,
   recordEvidence,
@@ -406,7 +408,24 @@ function summary(state: State): string {
   )
 }
 function criteriaView(state: State): string {
-  return `${summary(state)}\n\n${state.criteria.map((item) => `${item.id} | ${item.state} | ${item.text}${item.reason ? ` | ${item.reason}` : ""} | evidence=${item.evidenceIDs.join(",") || "none"}`).join("\n")}`
+  const rows = state.criteria.map((item) => {
+    const { missing } = evidenceCoverage(
+      item,
+      state.currentEvidence,
+      state.source.value,
+    )
+    return [
+      item.id,
+      item.state,
+      item.text,
+      item.reason,
+      missing.length ? `unverified=${missing.join(", ")}` : undefined,
+      `evidence=${item.evidenceIDs.join(",") || "none"}`,
+    ]
+      .filter(Boolean)
+      .join(" | ")
+  })
+  return `${summary(state)}\n\n${rows.join("\n")}`
 }
 function compact(state: State, message: string): string {
   const window = activeWindow(state)
@@ -432,8 +451,24 @@ function userDecision(input: {
     decidedAt,
   }
 }
+
+const criteriaSchema = tool.schema
+  .array(
+    tool.schema.object({
+      id: tool.schema.string().min(1),
+      text: tool.schema.string().min(1),
+      requiredMethods: tool.schema
+        .array(tool.schema.string().min(1))
+        .min(1)
+        .optional(),
+    }),
+  )
+  .min(1)
+  .optional()
+
 function normalizeCriteria(
-  input: Array<{ id: string; text: string }>,
+  input: Array<Pick<Criterion, "id" | "text" | "requiredMethods">>,
+  previous?: ReadonlyMap<string, Criterion>,
 ): Criterion[] {
   const seen = new Set<string>()
   return input.map((item) => {
@@ -445,9 +480,17 @@ function normalizeCriteria(
     if (seen.has(criterionID))
       throw new Error(`Ace criterion ID ${criterionID} is duplicated`)
     seen.add(criterionID)
+    const methods =
+      item.requiredMethods ?? previous?.get(criterionID)?.requiredMethods
     return {
       id: criterionID,
       text: required(item.text, `criterion ${criterionID}`),
+      ...(methods && {
+        requiredMethods: normalizeRequiredMethods(
+          methods,
+          `Ace criterion ${criterionID}.requiredMethods`,
+        ),
+      }),
       state: "pending",
       evidenceIDs: [],
     }
@@ -752,7 +795,7 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
   tool: {
     ace_start: tool({
       description:
-        "Start a bounded persistent Ace mission with stable criteria and source identity.",
+        "Start a bounded Ace mission. List each mandatory evidence method in its criterion's requiredMethods. The prose verificationPlan is guidance.",
       args: {
         mode: tool.schema.string().optional(),
         objective: tool.schema.string().min(1),
@@ -760,15 +803,7 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
           .array(tool.schema.string().min(1))
           .min(1)
           .optional(),
-        criteria: tool.schema
-          .array(
-            tool.schema.object({
-              id: tool.schema.string().min(1),
-              text: tool.schema.string().min(1),
-            }),
-          )
-          .min(1)
-          .optional(),
+        criteria: criteriaSchema,
         constraints: tool.schema.array(tool.schema.string().min(1)).optional(),
         verificationPlan: tool.schema.array(tool.schema.string().min(1)).min(1),
         milestones: tool.schema
@@ -962,19 +997,23 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
                 args.detail === "full"
                   ? JSON.stringify(updated, null, 2)
                   : args.detail === "current"
-                    ? JSON.stringify(currentAceState(updated, Date.now()), null, 2)
-                  : args.detail === "audit"
                     ? JSON.stringify(
-                        {
-                          audit: updated.audit,
-                          evidenceHistory: updated.evidenceHistory,
-                        },
+                        currentAceState(updated, Date.now()),
                         null,
                         2,
                       )
-                    : args.detail === "criteria"
-                      ? criteriaView(updated)
-                      : summary(updated),
+                    : args.detail === "audit"
+                      ? JSON.stringify(
+                          {
+                            audit: updated.audit,
+                            evidenceHistory: updated.evidenceHistory,
+                          },
+                          null,
+                          2,
+                        )
+                      : args.detail === "criteria"
+                        ? criteriaView(updated)
+                        : summary(updated),
             }
           },
           true,
@@ -990,7 +1029,7 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
     }),
     ace_progress: tool({
       description:
-        "Record one bounded iteration, structured current evidence, and the next action.",
+        "Record one bounded iteration and next action. Use the exact requiredMethods names in evidence.method for the checks actually run.",
       args: {
         summary: tool.schema.string().min(1),
         evidence: tool.schema
@@ -1283,15 +1322,7 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
         decidedAt: tool.schema.string().min(1),
         reason: tool.schema.string().min(1),
         objective: tool.schema.string().min(1).optional(),
-        criteria: tool.schema
-          .array(
-            tool.schema.object({
-              id: tool.schema.string().min(1),
-              text: tool.schema.string().min(1),
-            }),
-          )
-          .min(1)
-          .optional(),
+        criteria: criteriaSchema,
         constraints: tool.schema.array(tool.schema.string().min(1)).optional(),
         verificationPlan: tool.schema
           .array(tool.schema.string().min(1))
@@ -1332,7 +1363,7 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
               state.criteria.map((item) => [item.id, item]),
             )
             const normalized = args.criteria
-              ? normalizeCriteria(args.criteria)
+              ? normalizeCriteria(args.criteria, previous)
               : state.criteria
             const retiredIDs = new Set(
               state.retiredCriteria.map((item) => item.id),
@@ -1368,25 +1399,36 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
               : state.constraints
             const acceptanceChanged =
               objective !== state.objective ||
-              JSON.stringify(constraints) !== JSON.stringify(state.constraints) ||
+              JSON.stringify(constraints) !==
+                JSON.stringify(state.constraints) ||
               JSON.stringify(verificationPlan) !==
                 JSON.stringify(state.verificationPlan)
-            const changedIDs = new Set(
-              normalized
-                .filter((item) => {
-                  const old = previous.get(item.id)
-                  return old && (old.text !== item.text || acceptanceChanged)
-                })
-                .map((item) => item.id),
-            )
+            const methodsChanged = new Set<string>()
+            const changedIDs = new Set<string>()
+            for (const item of normalized) {
+              const old = previous.get(item.id)
+              if (!old) continue
+              if (
+                JSON.stringify(old.requiredMethods) !==
+                JSON.stringify(item.requiredMethods)
+              )
+                methodsChanged.add(item.id)
+              if (
+                old.text !== item.text ||
+                acceptanceChanged ||
+                methodsChanged.has(item.id)
+              )
+                changedIDs.add(item.id)
+            }
             let criteria = normalized.map((item) => {
               const old = previous.get(item.id)
               if (!old) return item
-              return old.text === item.text && !acceptanceChanged
+              return !changedIDs.has(item.id)
                 ? old
                 : {
                     ...old,
                     text: item.text,
+                    requiredMethods: item.requiredMethods,
                     state:
                       old.evidenceIDs.length || old.exception
                         ? ("verification-stale" as const)
@@ -1394,6 +1436,8 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
                     reason:
                       "Acceptance interpretation changed under an explicit user decision; proof and exceptions require reconfirmation.",
                     exception: undefined,
+                    verifiedAt: undefined,
+                    verifiedSourceIdentity: undefined,
                   }
             })
             const retiredCriteria = [
@@ -1402,8 +1446,10 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
             ]
             const removedIDs = new Set(removed.map((item) => item.id))
             const retiredEvidence = state.currentEvidence.filter((item) =>
-              item.criterionIDs.some((criterionID) =>
-                removedIDs.has(criterionID),
+              item.criterionIDs.some(
+                (criterionID) =>
+                  removedIDs.has(criterionID) ||
+                  methodsChanged.has(criterionID),
               ),
             )
             const retiredEvidenceIDs = new Set(
@@ -1419,13 +1465,15 @@ export const AcePlugin: Plugin = async ({ client, project, directory }) => ({
                 evidenceIDs,
                 state: "verification-stale" as const,
                 reason:
-                  "Evidence also covered a retired criterion and must be recorded again for the current contract.",
+                  "The evidence covered a retired criterion or a different set of required checks. Verify the current contract.",
               }
             })
             const currentEvidence = state.currentEvidence
               .filter((item) => !retiredEvidence.includes(item))
               .map((item) =>
-                item.criterionIDs.some((criterionID) => changedIDs.has(criterionID))
+                item.criterionIDs.some((criterionID) =>
+                  changedIDs.has(criterionID),
+                )
                   ? { ...item, invalidatedAt: now() }
                   : item,
               )

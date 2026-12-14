@@ -1,8 +1,11 @@
-# OpenCode Automation Adapter
+# OpenCode installation
 
-The OpenCode automation adapter adds capabilities that the portable Ace skill does not assume:
+The installer provides [Check That Work](../../skills/check-that-work/README.md) for completion reviews and [Ace](../../skills/ace/README.md) for existing workflows. Both versions get both commands.
 
-- `/ace` command routing,
+**OpenCode 2 runs the portable workflows.** It [uses a different plugin API](https://opencode.ai/docs/migrate-v1/). The installer leaves existing plugins, package configuration and saved missions untouched. Use OpenCode 1 with the adapter to operate saved missions.
+
+**OpenCode 1 includes the Ace automation adapter.** It provides the following capabilities.
+
 - project-and-session-scoped durable state,
 - criterion state, source-linked evidence, and audited user decisions,
 - explicit start, status, progress, pause, resume, completion, revision, qualification, cancel, and clear tools,
@@ -14,11 +17,11 @@ State is stored under `${XDG_STATE_HOME:-~/.local/state}/opencode/ace/`. Automat
 
 State parsing, completion checks, current-state projection, evidence replacement, source-change invalidation, qualification-driven milestone closure, and reverse dependency invalidation live in the host-independent Ace runtime. The installer bundles its public barrel into the single discovered `plugins/ace.ts` file, so installed paths and OpenCode discovery remain unchanged. Tool schemas, storage, lifecycle events, continuation, and the remaining transitions stay in the adapter.
 
-The portable routing contract chooses `normal`, `ace-single`, `ace-portfolio`, or `bound-first` before state starts. The current adapter persists a route and frozen scope snapshot through the mission objective or constraints. Portfolio children use criterion-linked milestones, so changing the child list requires an audited `ace_revise` decision instead of a separate storage schema.
+The adapter stores the mission scope in the objective or constraints. Portfolio items use milestones linked to criteria. Changing the item list requires an audited `ace_revise` decision.
 
 ## Install
 
-This installation is an alternative to installing the core skill through the `skills` CLI. It requires Bun and includes the Ace skill, command, and plugin.
+Use Bun to install the bundle. For a single portable skill, follow its installation guide instead.
 
 ```sh
 git clone https://github.com/dennexequiel/skills.git
@@ -26,9 +29,9 @@ cd skills
 bun run install:opencode
 ```
 
-The installer verifies the pinned `@opencode-ai/plugin` version and installs it in the OpenCode configuration package when absent. It refuses to overwrite existing Ace, command, or plugin files and refuses a conflicting plugin version. Use `--force` only after reviewing the reported files. Restart OpenCode after installation.
+The installer checks `opencode --version`. On OpenCode 1 or when staging without an installed CLI, it verifies the pinned `@opencode-ai/plugin` version and installs it if absent. A conflicting version stops installation. Restart OpenCode after installation.
 
-To replace the installed Ace bundle with this checkout's version after reviewing those destinations:
+The installer lists conflicts before writing. Review all destinations before replacing the managed directories and commands. Replacement drops files absent from the checkout, including local edits inside those directories.
 
 ```sh
 bun run install:opencode --force
@@ -40,11 +43,14 @@ Run the host-level smoke test after installation:
 bun run smoke:opencode
 ```
 
-The smoke check stages this checkout's command and skill in temporary directories and invokes this checkout's adapter. A source hash in the native tool result prevents an older installed copy from satisfying the check. Temporary Ace state isolates the test from existing missions. The check uses the host's configured provider and has a two-minute timeout; it does not replace installed files.
+The smoke check stages both skills and commands in temporary directories. On OpenCode 2 it verifies discovery through a temporary local server without calling a model. On OpenCode 1 it invokes the adapter through the configured provider and checks the source hash in a native status event. The provider check has a two-minute timeout.
 
 ## Commands
 
+Reviews do not initiate a mission. Use `/check-that-work` to review a handoff and `/ace` to request a mission. The persistent controls require OpenCode 1.
+
 ```text
+/check-that-work Compare this branch with the original issue. No edits.
 /ace <objective>
 /ace --max-turns 30 --max-minutes 90 --max-stalls 3 <objective>
 /ace status
@@ -55,9 +61,7 @@ The smoke check stages this checkout's command and skill in temporary directorie
 /ace clear
 ```
 
-## Execution Limits
-
-The agent applies the portable skill's suitability check before starting a mission. Ordinary work defaults to the normal workflow without creating Ace state or scheduling continuation. Explicit Ace and bounded mission requests are honored in every mode without reconfirmation. An ordinary edit explicitly run with Ace gets one brief overhead notice; a short learning, exploration, or decision mission does not need a warning just for being short. The adapter does not estimate task complexity or change limits based on task size.
+## OpenCode 1 execution limits
 
 The automation adapter defaults to 20 automatic continuations, 60 minutes, and 3 consecutive stalls. Runtime limits bound execution; they do not weaken the mission's acceptance criteria.
 
@@ -77,6 +81,20 @@ Paused and blocked missions also reject ordinary host tools. Mission controls re
 | Resumptions | User-authorized execution windows after the initial window. |
 
 ## Criteria And Evidence
+
+For mandatory checks, use explicit criteria with a nonempty list of unique `requiredMethods`. Each method needs a current passing record with the same name on that criterion. For example, a passing focused test alone leaves the full suite open.
+
+```json
+{
+  "objective": "Verify CSV field preservation",
+  "criteria": [
+    { "id": "C1", "text": "Export preserves field contents", "requiredMethods": ["focused", "full-suite"] }
+  ],
+  "verificationPlan": ["Run the focused regression and the full suite"]
+}
+```
+
+The free-text `verificationPlan` is guidance. Criteria without required methods, including saved missions, use their recorded evidence and require manual comparison to the plan. An approved revision that omits `requiredMethods` retains them for an existing ID. Changing the set retires its evidence and invalidates its exception and dependent milestones. A named exception still needs explicit approval for qualified closure.
 
 `ace_start` assigns `C1`, `C2`, and subsequent IDs to string acceptance criteria, or accepts explicit criterion records. A criterion represents one independently verifiable result. Optional milestones link criteria to outcomes, file scope, verification, dependencies, and proposed review units. The delivery plan records authorization; it grants none.
 

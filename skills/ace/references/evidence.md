@@ -40,6 +40,8 @@ Weak evidence describes activity: "updated migration code" or "tests look good."
 
 Every record needs a criterion ID, command or observation method, result, concise summary, source identity, and timestamp. One check may support several criteria only when its assertions prove each one. A failed broad check does not invalidate an unrelated passing criterion, but it cannot prove the criterion that requires that broad check to pass.
 
+List all mandatory methods on the corresponding criterion before collecting evidence. Match each result to its exact method. If a focused regression and a full integration run are both required, the focused pass leaves the integration run open. Inspect selection filters, skips and assertions before treating a result as passing. A named method is a coverage check. It cannot authenticate a command or its interpretation.
+
 Keep the current result for each criterion and method separate from history. Repeating identical evidence updates that result; a later run supersedes it. Preserve replaced records for an explicit audit request without mixing them into routine status.
 
 ## Freshness
