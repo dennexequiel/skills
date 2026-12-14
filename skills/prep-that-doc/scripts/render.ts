@@ -1,4 +1,4 @@
-import type { Finding, ScanResult } from "./types.ts"
+import { RULESET_VERSION, SCHEMA_VERSION, type Finding, type ScanResult } from "./types.ts"
 
 function plural(count: number, noun: string): string {
   return `${count} ${noun}${count === 1 ? "" : "s"}`
@@ -53,5 +53,5 @@ function summary(findings: Finding[]): ScanResult["summary"] {
 }
 
 export function renderJsonError(message: string): string {
-  return `${JSON.stringify({ schemaVersion: "1", rulesetVersion: "1", error: { message } })}\n`
+  return `${JSON.stringify({ schemaVersion: SCHEMA_VERSION, rulesetVersion: RULESET_VERSION, error: { message } })}\n`
 }

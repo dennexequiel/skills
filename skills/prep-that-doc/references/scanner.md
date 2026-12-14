@@ -38,6 +38,8 @@ Changed discovery combines staged changes, unstaged changes, and untracked files
 
 Local link targets resolve relative to their containing document. For stdin they resolve from the working directory. External URLs and anchors are not checked for reachability. An invalid local target is a candidate, not permission to replace the URL.
 
+Reference labels ignore case, surrounding whitespace and repeated internal whitespace. The first matching definition determines the target. A nested list item can contain a live link even when its marker is four spaces from the left edge. Indented code is relative to the enclosing list item's content.
+
 ## Profiles
 
 Supported profiles are `auto`, `generic`, `pr`, `readme`, `adr`, `runbook`, `cutover`, `spec`, `design`, `changelog`, `incident`, `api-reference`, `migration`, `security`, and `risk-assessment`.
@@ -53,6 +55,8 @@ Operational profiles and risk-bearing document cues preserve qualified claims. A
 Prose detection masks fenced code, frontmatter, inline code, HTML comments, source quotations, command output, deliberate tables, link destinations, image paths, citations, commands, paths, and version numbers. Masking preserves locations in the original input.
 
 Structural rules may inspect fence boundaries and labels, table dimensions, headings outside protected regions, and local link destinations. They do not interpret protected commands as prose. Generated document markers produce a visible skipped reason.
+
+In GitHub Flavored Markdown, a row can lose text beyond the header width. The `table-extra-cell` finding points to the row and quotes the extra content. Escape a literal pipe as `\|` even inside inline code. Compare the source with the destination preview before deciding where the text belongs.
 
 This is a protected-region parser for the documented Markdown forms, not a complete CommonMark or MDX renderer. Ambiguous embedded formats need manual review. An initial `---` followed by YAML mapping syntax is recognized as frontmatter; a standalone thematic break remains Markdown. An unclosed fence or recognized frontmatter block produces a structural candidate and protects the remaining body; it is not treated as a fatal parse exception.
 
@@ -102,7 +106,7 @@ Skipped documents remain visible in output. No visible candidates does not mean 
 
 Scanner results cover mechanical detection only. The scanner does not check block spacing or excess trailing blank lines, render the destination, verify facts or calculations, or inspect exported or uploaded artifacts. Report those checks separately; zero visible candidates is not proof of overall quality. Descriptive labels on reference-style links and renderer compatibility need editorial review even when local targets exist.
 
-JSON identifies `schemaVersion` and `rulesetVersion` as string `"1"`. The root `findings` list matches the combined per-document findings. Each finding has a stable fingerprint, rule ID, category, severity, confidence, file, one-based line and column, evidence, suggested action, and autofix boundary. Locations refer to the original source, not masked text. Columns count UTF-16 code units. The JSON Schema files for [output](output.schema.json) and [configuration](config.schema.json) define the complete wire contract, including error envelopes.
+JSON reports `schemaVersion` as `"1"` and `rulesetVersion` as `"2"` for both results and errors. The root `findings` list matches the combined per-document findings. Each finding has a stable fingerprint, rule ID, category, severity, confidence, file, one-based line and column, evidence, suggested action, and autofix boundary. Locations refer to the original source. Columns count UTF-16 code units. The JSON Schema files for [output](output.schema.json) and [configuration](config.schema.json) define the complete wire contract, including error envelopes.
 
 The root `profile` is the resolved profile for a homogeneous batch or `mixed` when files differ. Per-document profiles preserve that distinction. Category totals count visible candidates under `structural`, `factualGap`, and `stylistic`. Confidence is `certain`, `likely`, or `contextual`, independently of severity.
 

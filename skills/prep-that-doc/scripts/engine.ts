@@ -69,18 +69,18 @@ function localTarget(raw: string, directory: string): string | undefined {
 function linkTargets(source: string): Array<{ index: number; target: string }> {
   const references = new Map<string, string>()
   for (const match of source.matchAll(REFERENCE)) {
-    const label = match[1]?.trim().toLowerCase()
+    const label = normalized(match[1] ?? "")
     const target = match[2] ?? match[3]
-    if (label && target && !/^[\^@]/.test(label)) references.set(label, target)
+    if (label && target && !/^[\^@]/.test(label) && !references.has(label)) references.set(label, target)
   }
   const targets: Array<{ index: number; target: string }> = []
   for (const link of inlineLinks(source)) targets.push({ index: link.start, target: link.target })
   for (const match of source.matchAll(REFERENCE_LINK)) {
-    const target = references.get((match[2] || match[1] || "").trim().toLowerCase())
+    const target = references.get(normalized(match[2] || match[1] || ""))
     if (target && match.index !== undefined) targets.push({ index: match.index, target })
   }
   for (const match of source.matchAll(/!?\[([^\]]+)\](?![\[(]|:)/g)) {
-    const target = references.get((match[1] ?? "").trim().toLowerCase())
+    const target = references.get(normalized(match[1] ?? ""))
     if (target && match.index !== undefined && source[match.index - 1] !== "]") targets.push({ index: match.index, target })
   }
   return targets
@@ -156,6 +156,7 @@ export function scanDocument(options: ScanDocumentOptions): DocumentResult {
   }
   for (const table of regions.tables) {
     if (table.columns < 2 || table.rows < 1) add(findRule("table-underfit"), sourceOffsetForLine(source, table.line), table.text)
+    for (const cell of table.extraCells) add(findRule("table-extra-cell"), cell.offset, cell.text)
   }
   const directory = dirname(options.absoluteFile ?? file)
   for (const link of linkTargets(regions.linkSource)) {
@@ -163,7 +164,13 @@ export function scanDocument(options: ScanDocumentOptions): DocumentResult {
     if (target) add(findRule("link-dead"), link.index, target)
   }
 
-  const present = new Set(regions.headings.map((heading) => heading.title.trim().toLowerCase()))
+  const present = new Set(regions.headings.map((heading) => normalized(heading.title)))
+  if (profile === "readme") {
+    for (const title of present) {
+      const verb = title.match(/^(install|use|using) (?:a|an|the|this|your) /)?.[1]
+      if (verb) present.add(verb)
+    }
+  }
   for (const aliases of PROFILE_SECTIONS[profile]) {
     if (!aliases.some((alias) => present.has(alias.toLowerCase()))) add(findRule("section-missing"), 0, aliases.join(" / "))
   }

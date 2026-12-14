@@ -43,7 +43,7 @@ Checks may be `not applicable` or `not verified`; neither requires expanding the
 
 Never change a fact, value, command, URL, path, version, citation, condition, exception, or qualified claim merely to improve wording. Report apparent factual errors for resolution within the authorized scope.
 
-Protect frontmatter, fenced and inline code, command output, HTML comments, source quotations, deliberate tables, link destinations, image paths, and citations. Structural checks can flag their boundaries or missing local targets; that does not authorize editing their contents.
+Protect frontmatter, fenced and inline code, command output, HTML comments, source quotations, deliberate tables, link destinations, image paths, and citations. Flag broken boundaries, lost table cells and missing link targets without rewriting protected content.
 
 Automatic discovery excludes generated and vendored documents and reports generated markers as skipped. Review explicitly requested generated artifacts manually; identify their source of truth before proposing edits.
 

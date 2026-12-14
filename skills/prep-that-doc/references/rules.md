@@ -12,6 +12,7 @@ The scanner masks fenced and indented code, frontmatter, inline code, HTML comme
 | `heading-skip` | structural | MED | likely | all | review | Use a heading level that follows the surrounding hierarchy. |
 | `heading-one` | structural | MED | likely | generic, readme, adr, runbook, cutover, spec, design, changelog, incident, api-reference, migration, security, risk-assessment | review | Keep one document title, unless this file intentionally combines documents. |
 | `table-underfit` | structural | LOW | contextual | all | review | Use a list for one-dimensional content or add the missing table dimension. |
+| `table-extra-cell` | structural | HIGH | likely | all | never | Check the rendered row and preserve the missing content. Confirm the intended column or escape a literal pipe. |
 | `link-dead` | structural | HIGH | certain | all | never | Correct the local path or add the target file. Network URLs and anchors are not fetched. |
 | `section-missing` | factualGap | MED | contextual | pr, readme, adr, runbook, cutover, spec, design, incident, api-reference, migration, security, risk-assessment | never | Look for the relevant information in prose, alternate headings, or linked material; report only a purpose-relevant gap, without requiring a section. |
 | `tell-notxbuty` | stylistic | LOW | contextual | all | review | State the concrete distinction and its consequence. |
@@ -62,6 +63,12 @@ Detection: Count H1 headings outside protected regions for applicable profiles.
 A GFM table has fewer than two columns or no data rows.
 
 Detection: Inspect a recognized GFM table with fewer than two columns or no data rows.
+
+## table-extra-cell
+
+A GitHub Flavored Markdown table can omit content in extra cells.
+
+Detection: A table row contains nonempty cells beyond the header width. Unescaped pipes delimit cells even inside inline code.
 
 ## link-dead
 
@@ -193,13 +200,13 @@ Detection: Match the prose pattern outside protected content and accepted termin
 
 ## Profile section candidates
 
-These are MED contextual factual-gap candidates, not required templates or sections. Check purpose, audience, and destination; prose, alternate headings, or linked material may suffice. Generic documents have no heading-alias candidates.
+These MED candidates depend on context. Prose, alternate headings, or linked material may suffice. The README profile accepts descriptive headings such as Install a skill and Using the tool. Generic documents have no heading-alias candidates.
 
 | Profile | Heading aliases |
 | --- | --- |
 | generic | None |
-| pr | Summary / Overview / Changes / Purpose; Testing / Tests / Validation / Verification |
-| readme | Install / Installation / Quickstart / Getting started; Use / Usage / Quickstart / Examples |
+| pr | Summary / Overview / Changes / Purpose; Testing / Tests / Validation / Verification / Evidence |
+| readme | Install / Installation / Quickstart / Getting started; Use / Using / Usage / Quickstart / Examples / Commands |
 | adr | Context / Status; Decision / Consequences |
 | runbook | Procedure / Steps / Runbook; Rollback / Recovery |
 | cutover | Rollback / Backout; Validation / Verify |
