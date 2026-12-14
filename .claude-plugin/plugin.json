@@ -1,6 +1,6 @@
 {
   "name": "dennexequiel-skills",
-  "version": "0.6.0",
+  "version": "0.7.0",
   "description": "Agent skills that come with receipts. Each skill includes usage guidance, evaluation scenarios and a way to verify the result.",
   "author": {
     "name": "Denn Exequiel",
