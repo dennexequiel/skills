@@ -1,6 +1,8 @@
 import { describe, expect, test } from "bun:test"
 import { readdir, readFile } from "node:fs/promises"
 import { resolve } from "node:path"
+import catalog from "../catalog.json"
+import { loadSkills } from "../scripts/skill-data"
 
 const ROOT = resolve(import.meta.dir, "..")
 const VERSION_MANIFESTS = ["package.json", ".claude-plugin/plugin.json"]
@@ -75,5 +77,21 @@ describe("Repository invariants", () => {
     for (const entry of entries) {
       if (entry.isDirectory()) expect(description.toLowerCase()).not.toContain(entry.name.replace(/-/g, " "))
     }
+  })
+
+  test("lists active skills first and keeps deprecated installation links in a collapsed section", async () => {
+    const [skills, readme] = await Promise.all([loadSkills(), readFile(resolve(ROOT, "README.md"), "utf8")])
+    const active = skills.filter(skill => skill.status !== "deprecated").map(skill => skill.name)
+    const deprecated = skills.filter(skill => skill.status === "deprecated").map(skill => skill.name)
+    expect(catalog.skills.map(skill => skill.name)).toEqual([...active, ...deprecated])
+
+    const section = readme.match(/<!-- catalog:start -->([\s\S]*?)<!-- catalog:end -->/)?.[1] ?? ""
+    const html = Bun.markdown.html(section, { tables: true })
+    const links = (markup: string) => [...markup.matchAll(/href="skills\/([^/]+)\/"/g)].map(match => match[1])
+    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? ""
+    const collapsed = html.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? ""
+    expect(links(table)).toEqual(active)
+    expect(links(collapsed)).toEqual(deprecated)
+    expect(Boolean(collapsed)).toBe(deprecated.length > 0)
   })
 })

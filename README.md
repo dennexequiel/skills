@@ -11,11 +11,17 @@ Install a single skill or use the whole collection as a plugin. Each skill inclu
 <!-- catalog:start -->
 | Skill | Status | Areas | Purpose |
 | --- | --- | --- | --- |
-| [Ace](skills/ace/) | deprecated | workflow, autonomy | Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews. |
 | [Check That Work](skills/check-that-work/) | experimental | workflow, verification | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. |
 | [Prep That Doc](skills/prep-that-doc/) | stable | documentation, writing | Review engineering Markdown with document-aware rules, protected content, and evidence before edits. |
 | [Prep That Flow](skills/prep-that-flow/) | experimental | interface, interaction-design, usability | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. |
 | [Prep That Slide](skills/prep-that-slide/) | experimental | presentations, documents, design | Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools. |
+
+<details>
+<summary>Deprecated skills (1)</summary>
+
+- [Ace](skills/ace/) — Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews.
+
+</details>
 <!-- catalog:end -->
 
 ## Install A Skill
