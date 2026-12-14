@@ -16,7 +16,9 @@ Use one status:
 - `stable`: supported behavior has representative evals and smoke tests.
 - `deprecated`: retained for migration, with a replacement or removal plan.
 
-Do not move skills into status directories. Status changes should not break installation URLs.
+Keep the installation path and command name intact when deprecating a skill. Use its summary to tell existing users what still works and where to start new work.
+
+The README lists stable and experimental skills together, then groups deprecated skills in a collapsed section. The JSON catalog keeps all entries, with deprecated skills last. Both groups sort alphabetically by skill name.
 
 ## Versioning
 

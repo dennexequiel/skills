@@ -10,34 +10,47 @@ const WRITE_OPTION = "--write"
 const shouldWrite = process.argv.includes(WRITE_OPTION)
 const skills = await loadSkills()
 
-const catalog = {
-  schemaVersion: CATALOG_SCHEMA_VERSION,
-  skills: skills.map((skill) => ({
-    name: skill.name,
-    displayName: skill.displayName,
-    description: skill.description,
-    summary: skill.summary,
-    status: skill.status,
-    areas: skill.areas,
-    path: `skills/${skill.name}`,
-  })),
-}
+const entries = skills.map((skill) => ({
+  name: skill.name,
+  displayName: skill.displayName,
+  description: skill.description,
+  summary: skill.summary,
+  status: skill.status,
+  areas: skill.areas,
+  path: `skills/${skill.name}`,
+}))
+const active = entries.filter((skill) => skill.status !== "deprecated")
+const deprecated = entries.filter((skill) => skill.status === "deprecated")
+const catalog = { schemaVersion: CATALOG_SCHEMA_VERSION, skills: [...active, ...deprecated] }
 
 const catalogContent = `${JSON.stringify(catalog, null, 2)}\n`
-const table = [
-  START_MARKER,
-  "| Skill | Status | Areas | Purpose |",
-  "| --- | --- | --- | --- |",
-  ...catalog.skills.map((skill) => `| [${skill.displayName}](${skill.path}/) | ${skill.status} | ${skill.areas.join(", ")} | ${skill.summary} |`),
-  END_MARKER,
-].join("\n")
+const section = [START_MARKER]
+if (active.length) {
+  section.push(
+    "| Skill | Status | Areas | Purpose |",
+    "| --- | --- | --- | --- |",
+    ...active.map((skill) => `| [${skill.displayName}](${skill.path}/) | ${skill.status} | ${skill.areas.join(", ")} | ${skill.summary} |`),
+  )
+}
+if (deprecated.length) {
+  section.push(
+    "",
+    "<details>",
+    `<summary>Deprecated skills (${deprecated.length})</summary>`,
+    "",
+    ...deprecated.map((skill) => `- [${skill.displayName}](${skill.path}/) — ${skill.summary}`),
+    "",
+    "</details>",
+  )
+}
+section.push(END_MARKER)
 
 const catalogPath = resolve(repositoryRoot, "catalog.json")
 const readmePath = resolve(repositoryRoot, "README.md")
 const readme = await readFile(readmePath, "utf8")
 const markerPattern = new RegExp(`${START_MARKER}[\\s\\S]*?${END_MARKER}`)
 if (!markerPattern.test(readme)) throw new Error("README.md has no generated catalog markers")
-const nextReadme = readme.replace(markerPattern, table)
+const nextReadme = readme.replace(markerPattern, () => section.join("\n"))
 
 if (shouldWrite) {
   await writeFile(catalogPath, catalogContent, "utf8")

@@ -1,12 +1,13 @@
 import { describe, expect, test } from "bun:test"
 import { readdir, readFile } from "node:fs/promises"
 import { resolve } from "node:path"
+import catalog from "../catalog.json"
+import { loadSkills } from "../scripts/skill-data"
 
 const ROOT = resolve(import.meta.dir, "..")
 const VERSION_MANIFESTS = ["package.json", ".claude-plugin/plugin.json"]
 const PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
 const MARKETPLACE_MANIFEST = ".claude-plugin/marketplace.json"
-const COLLECTION_LEAD = "Agent skills that come with receipts."
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value)
@@ -61,20 +62,36 @@ describe("Repository invariants", () => {
       .toBe(requireString(plugin, "description", PLUGIN_MANIFEST))
   })
 
-  test("keeps the collection description free of the skills it happens to contain", async () => {
-    const manifests = await Promise.all(
-      [PLUGIN_MANIFEST, MARKETPLACE_MANIFEST, "package.json"].map(async (path) =>
-        [path, requireString(await readManifest(path), "description", path)] as const),
-    )
-    const skillNames = (await readdir(resolve(ROOT, "skills"), { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory())
-      .map(({ name }) => name)
-    for (const [path, description] of manifests) {
-      expect(description.startsWith(COLLECTION_LEAD)).toBe(true)
-      for (const name of skillNames) {
-        expect(`${path} names ${name}: ${description.toLowerCase().includes(name.replace(/-/g, " "))}`)
-          .toBe(`${path} names ${name}: false`)
-      }
+  test("keeps the collection description consistent and independent of the current skills", async () => {
+    const [pkg, plugin, marketplace, readme, entries] = await Promise.all([
+      readManifest("package.json"),
+      readManifest(PLUGIN_MANIFEST),
+      readManifest(MARKETPLACE_MANIFEST),
+      readFile(resolve(ROOT, "README.md"), "utf8"),
+      readdir(resolve(ROOT, "skills"), { withFileTypes: true }),
+    ])
+    const description = requireString(pkg, "description", "package.json")
+    expect(plugin.description).toBe(description)
+    expect(marketplace.description).toBe(description)
+    expect(readme).toContain(description)
+    for (const entry of entries) {
+      if (entry.isDirectory()) expect(description.toLowerCase()).not.toContain(entry.name.replace(/-/g, " "))
     }
+  })
+
+  test("lists active skills first and keeps deprecated installation links in a collapsed section", async () => {
+    const [skills, readme] = await Promise.all([loadSkills(), readFile(resolve(ROOT, "README.md"), "utf8")])
+    const active = skills.filter(skill => skill.status !== "deprecated").map(skill => skill.name)
+    const deprecated = skills.filter(skill => skill.status === "deprecated").map(skill => skill.name)
+    expect(catalog.skills.map(skill => skill.name)).toEqual([...active, ...deprecated])
+
+    const section = readme.match(/<!-- catalog:start -->([\s\S]*?)<!-- catalog:end -->/)?.[1] ?? ""
+    const html = Bun.markdown.html(section, { tables: true })
+    const links = (markup: string) => [...markup.matchAll(/href="skills\/([^/]+)\/"/g)].map(match => match[1])
+    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? ""
+    const collapsed = html.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? ""
+    expect(links(table)).toEqual(active)
+    expect(links(collapsed)).toEqual(deprecated)
+    expect(Boolean(collapsed)).toBe(deprecated.length > 0)
   })
 })

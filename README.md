@@ -2,22 +2,26 @@
 
 [![skills.sh](https://skills.sh/b/dennexequiel/skills)](https://skills.sh/dennexequiel/skills)
 
-Agent skills that come with receipts. No skill here asks you to take its word.
+Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.
 
-Each skill explains when to use it and what evidence supports a result. Evaluation scenarios cover when to activate, when to stay out of the way, and how to handle missing checks. Repository tests validate packaging and the behavior of the included tools.
-
-Every skill is independently installable and keeps its portable instructions separate from optional host integrations.
+Install a single skill or use the whole collection as a plugin. Each skill includes examples and evaluation scenarios that cover when it should activate, when it should stay out of the way, and what to do when evidence is missing.
 
 ## Skills
 
 <!-- catalog:start -->
 | Skill | Status | Areas | Purpose |
 | --- | --- | --- | --- |
-| [Ace](skills/ace/) | deprecated | workflow, autonomy | Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews. |
 | [Check That Work](skills/check-that-work/) | experimental | workflow, verification | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. |
 | [Prep That Doc](skills/prep-that-doc/) | stable | documentation, writing | Review engineering Markdown with document-aware rules, protected content, and evidence before edits. |
 | [Prep That Flow](skills/prep-that-flow/) | experimental | interface, interaction-design, usability | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. |
 | [Prep That Slide](skills/prep-that-slide/) | experimental | presentations, documents, design | Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools. |
+
+<details>
+<summary>Deprecated skills (1)</summary>
+
+- [Ace](skills/ace/) — Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews.
+
+</details>
 <!-- catalog:end -->
 
 ## Install A Skill
