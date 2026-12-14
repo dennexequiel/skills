@@ -55,6 +55,7 @@
           "heading-skip",
           "heading-one",
           "table-underfit",
+          "table-extra-cell",
           "link-dead",
           "section-missing",
           "tell-notxbuty",
@@ -113,6 +114,13 @@
           ]
         },
         "table-underfit": {
+          "enum": [
+            "HIGH",
+            "MED",
+            "LOW"
+          ]
+        },
+        "table-extra-cell": {
           "enum": [
             "HIGH",
             "MED",

@@ -77,7 +77,8 @@ Repository checks verify scanner behavior and rule-reference consistency. Behavi
 
 - Candidate detection cannot establish factual truth, operational safety, or author intent. No command is executed and no external link is fetched.
 - The protected-region parser handles documented Markdown conventions. It is not a complete CommonMark renderer; unusual embedded formats need manual review.
-- Spacing, reference-link labels, factual verification, and artifact rendering need separate checks; the scanner does not establish them.
+- The scanner checks whether a local link target exists. For `guide.md#setup`, it checks `guide.md` only. Verify the `#setup` anchor in the destination preview.
+- Check spacing, reference-link labels, facts and rendered artifacts separately.
 - Profiles infer document purpose and supply optional contextual expectations. Alternate headings, prose, or linked material can meet the reader's need; the agent must judge them.
 - `safe`, `review`, and `never` describe each rule's edit boundary. The scanner has no automatic edit mode.
 - Form edits preserve every claim, condition, qualifier, command, URL, path, and operational step. A reshape that cannot do so is rejected.

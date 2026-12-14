@@ -21,6 +21,7 @@ const POSITIVE: Record<string, { source: string; profile?: ResolvedProfile }> = 
   "heading-skip": { source: "# Sample\n\n### Skipped\n" },
   "heading-one": { source: "# One\n\n# Two\n" },
   "table-underfit": { source: "# T\n\n| One |\n| --- |\n| a |\n" },
+  "table-extra-cell": { source: "Step | Action\n--- | ---\n1 | Start | Stop if sync fails\n" },
   "link-dead": { source: "# Links\n\n[missing](no-such-file.md)\n" },
   "section-missing": { source: "# Change\n", profile: "pr" },
   "tell-notxbuty": { source: "# Sample\n\nIt is not just a tool, but a service.\n" },
@@ -163,6 +164,67 @@ describe("Prep That Doc protected content and context", () => {
     const source = "# Guide\n\nName | Value\n--- | ---\n``a | `b` `` | escaped\\|pipe\n"
     expect(parseMarkdownRegions(source).tables).toMatchObject([{ columns: 2, rows: 1 }])
     expect(rules(source)).not.toContain("table-underfit")
+  })
+
+  test("reports nonempty cells a table renderer drops, including code and multiple excess cells", () => {
+    const source = [
+      "# Steps", "", "| Step | Action |", "| --- | --- |",
+      "| 1 | Start job | Cancel if sync fails |",
+      "2 | Continue | | `revert`",
+      "| 3 | Wait | |", "| 4 |", "| 5 | `x\\|y` |", "6 | a\\|b",
+      "7 | `x|y` | Keep a copy",
+    ].join("\r\n")
+    const { findings } = scanDocument({ file: "steps.md", source, profile: "generic", config: DEFAULT_CONFIG })
+    expect(findings.map(({ rule, location }) => [rule, location.line])).toEqual([
+      ["table-extra-cell", 5], ["table-extra-cell", 6], ["table-extra-cell", 11],
+    ])
+    expect(findings[0]).toMatchObject({ autofix: "never", category: "structural", evidence: "Cancel if sync fails" })
+    expect(findings[1]?.evidence).toBe("`revert`")
+    expect(findings[2]?.evidence).toContain("Keep a copy")
+    expect(rules("\n~~~md\n" + source + "\n~~~")).toEqual([])
+    expect(rules("A | B\n--- | ---\n1\n2 | Start | Stop")).toEqual(["table-extra-cell"])
+  })
+
+  test("respects list boundaries for fences, nested quotes and thematic breaks", () => {
+    expect(rules("- Install\n  ```sh\n  npm i\n\t```\nSee [guide](missing.md)")).toEqual(["link-dead"])
+    expect(rules("- Step\n    ~~~md\n    [code](ignored.md)\n\n# Next\n\n[live](missing.md)")).toEqual(["link-dead"])
+    expect(rules("- Step\n    - > Example\n    - [live](missing.md)")).toEqual(["link-dead"])
+    for (const marker of ["* * *", "- - -"]) {
+      expect(rules(marker + "\n\n    see [docs](missing.md)")).toEqual([])
+    }
+    expect(rules("[go][r]\n\n~~~md\n[r]: missing.md\n~~~\n\n[r]: README.md")).toEqual([])
+  })
+
+  test("checks nested list links at the item's indentation and keeps code examples protected", () => {
+    const source = [
+      "- Follow these steps", "    - [Install](missing.md)", "        1. [Start](start.md)",
+      "", "           ~~~md", "           [Example](example.md)", "           ~~~",
+      "", "    - Next", "", "          - [Code](code.md)",
+      "", "End.", "", "    - [Indented](indented.md)",
+    ].join("\n")
+    const { findings } = scanDocument({ file: "steps.md", source, profile: "generic", config: DEFAULT_CONFIG })
+    expect(findings.map(({ evidence, location }) => [evidence, location.line, location.column])).toEqual([
+      ["missing.md", 2, 7], ["start.md", 3, 12],
+    ])
+  })
+
+  test("resolves normalized full, collapsed and shortcut references to the first definition", () => {
+    const links = "[go][quick    start] [Quick Start][] ![QUICK START]\n\n"
+    const missing = "[ quick  start ]: missing.md\n"
+    const present = "[Quick Start]: https://example.test/guide\n"
+    expect(rules(links + missing + present)).toEqual(["link-dead", "link-dead", "link-dead"])
+    expect(rules(links + present + missing)).toEqual([])
+    expect(rules("[go][r]\n\n[r]: missing.md\n[r]: README.md")).toEqual(["link-dead"])
+    expect(rules("[go][r]\n\n[r]: README.md\n[r]: missing.md")).toEqual([])
+  })
+
+  test("matches descriptive README sections and PR evidence without accepting unrelated headings", () => {
+    expect(rules("# Tool\n\n## Install A Skill\n\n## Using the tool\n", "readme")).toEqual([])
+    expect(rules("# Tool\n\n## Install the CLI\n\n## Commands\n", "readme")).toEqual([])
+    expect(rules("## Purpose\n\n## Evidence\n", "pr")).toEqual([])
+    expect(rules("# Tool\n\n## Installers\n\n## Users\n", "readme")).toEqual(["section-missing", "section-missing"])
+    expect(rules("# Tool\n\n## Install troubleshooting\n\n## Use cases\n", "readme")).toEqual(["section-missing", "section-missing"])
+    expect(rules("## Purpose\n\n## Evidence requests\n", "pr")).toEqual(["section-missing"])
   })
 
   test("accepted phrases do not exempt unrelated words on the same line", () => {
