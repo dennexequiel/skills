@@ -30,14 +30,34 @@ const report = await page.evaluate(checkSource);
 
 It inspects `[data-slide]` elements without changing them. A cropping wrapper may carry `data-intentional-crop` to exempt overflowing images or SVG art inside that wrapper. Text inside a crop remains subject to checks. Do not mark a whole page as a crop or use the marker to silence unexplained overflow.
 
-The check catches absent or hidden pages, text and elements outside their page, some internal clipping, unresolved font loads and broken images. It cannot prove good typography, correct glyphs, contrast, reading order, factual accuracy, every clipping mechanism or final PDF pagination. Follow it with PDF inspection.
+Use `data-screen-only` on controls or content intentionally excluded from print. Verify that the print stylesheet actually hides them. The check flags hidden slides and text, substantial overlap between text ranges, clipping risks, overflow, broken print images and unresolved primary fonts. Unused font declarations remain in the font inventory. Inspect overlap and clip paths at full size before making edits. Font loading alone cannot identify a substituted typeface.
+
+The checker can flag text matching a solid background. Positioned labels, graphics and print settings can change the effective background. Inspect the exported page for low contrast, especially light text on a dark panel. Enable background graphics when the design relies on them.
 
 ## Inspect The Export
+
+The optional [PDF checker](../scripts/check-pdf.mjs) runs locally with Node and existing Poppler tools. Supply one object per expected page in reading order. Use the brief or approved source for required phrases and the expected PostScript names for fonts. Leave a page as `{}` when it has no text or font requirements.
+
+```json
+[
+  { "text": ["Approved", "Only for the pilot"], "fonts": ["Inter-Regular"] },
+  { "text": ["Review after 30 days"] }
+]
+```
+
+```sh
+node scripts/check-pdf.mjs brief.pdf expectations.json
+```
+
+Run from the installed skill directory or resolve the script path there. The checker uses `pdfinfo` and `pdftoppm` for page count and a small rendering of each page. A uniform image flags a possible blank page. Without the expectations file, only these checks run. With it, the array length sets the expected page count. The checker matches phrases in `pdftotext` output after normalizing whitespace and checks `pdffonts` for exact embedded names without the subset prefix. The per-page counts show which checks ran.
+
+Exit 0 means the selected checks pass, 1 reports findings, and 2 indicates invalid input or an unavailable check. Read the JSON report. When tools are unavailable, use the viewer or renderer you have and name the unverified checks. A font listed on a page can still be missing from a specific heading. Text extraction can miss outlined type or include words covered by another object. Confirm the actual visible claim and its qualifications.
 
 Use available PDF tools to check page count and dimensions, extract text and render pages to images. For example, if Poppler is installed:
 
 ```sh
 pdfinfo output.pdf
+pdffonts output.pdf
 pdftotext -layout output.pdf output-text.txt
 pdftoppm -scale-to 1400 -png output.pdf preview
 ```

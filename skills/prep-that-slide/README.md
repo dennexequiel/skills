@@ -101,6 +101,12 @@ Use `brutalist-cyberpunk` (Hard Reset) for a print-poster look: near-black pages
 node skills/prep-that-slide/scripts/preview-presets.mjs --output /tmp/hard-reset.html --presets brutalist-cyberpunk
 ```
 
+## Check An Export
+
+Inspect every page against the approved brief. The [browser check](scripts/check-layout.js) flags possible layout defects in print-mode HTML. The optional [PDF checker](scripts/check-pdf.mjs) uses Node and existing Poppler tools to flag blank pages and compare the export with required phrases and embedded font names. See [PDF verification](references/pdf-production.md#inspect-the-export) for the input format and examples.
+
+Check backgrounds, contrast and visible qualifications in the rendered file. Text extraction can include hidden words and miss visible ones.
+
 ## Compatibility
 
 The instructions use the Agent Skills format and capability-based guidance. Native host discovery and model behavior require their own validation. No runtime adapter is included. PDF production needs a renderer; editable PPTX needs a compatible authoring tool and a slide renderer for visual checks; HTML layout checking needs a browser. The preview generator uses Node.js built-ins. The optional CSS and browser expression have no package dependencies.
