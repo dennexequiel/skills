@@ -15,9 +15,6 @@ const catalog = JSON.parse(await readFile(resolve(root, "catalog.json"), "utf8")
 }
 const skillCatalogEntry = catalog.skills.find(({ name }) => name === "prep-that-doc")
 const compatibility = await readFile(resolve(root, "docs/compatibility.md"), "utf8")
-const plugin = JSON.parse(await readFile(resolve(root, ".claude-plugin/plugin.json"), "utf8")) as {
-  skills: string[]
-}
 
 const MAXIMUM_CORE_LINES = 140
 const MAXIMUM_CORE_BYTES = 10_000
@@ -47,9 +44,5 @@ describe("Prep That Doc distribution", () => {
   test("keeps skill installation guidance at the right scope", () => {
     expect(skillReadme).toContain("--skill prep-that-doc")
     expect(skillReadme).toContain("--agent claude-code --global --yes")
-  })
-
-  test("declares every catalog skill in the Claude Code plugin manifest", () => {
-    expect(plugin.skills.toSorted()).toEqual(catalog.skills.map(({ name }) => `./skills/${name}`).toSorted())
   })
 })

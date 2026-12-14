@@ -16,12 +16,7 @@ Install a single skill or use the whole collection as a plugin. Each skill inclu
 | [Prep That Flow](skills/prep-that-flow/) | experimental | interface, interaction-design, usability | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. |
 | [Prep That Slide](skills/prep-that-slide/) | experimental | presentations, documents, design | Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools. |
 
-<details>
-<summary>Deprecated skills (1)</summary>
-
-- [Ace](skills/ace/) — Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews.
-
-</details>
+[Deprecated skills and migration guidance](docs/deprecated-skills.md)
 <!-- catalog:end -->
 
 ## Install A Skill

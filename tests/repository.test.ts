@@ -1,7 +1,9 @@
 import { describe, expect, test } from "bun:test"
-import { readdir, readFile } from "node:fs/promises"
+import { execFileSync } from "node:child_process"
+import { lstat, readdir, readFile } from "node:fs/promises"
 import { resolve } from "node:path"
 import catalog from "../catalog.json"
+import deprecatedCatalog from "../docs/deprecated-skills.json"
 import { loadSkills } from "../scripts/skill-data"
 
 const ROOT = resolve(import.meta.dir, "..")
@@ -79,19 +81,44 @@ describe("Repository invariants", () => {
     }
   })
 
-  test("lists active skills first and keeps deprecated installation links in a collapsed section", async () => {
-    const [skills, readme] = await Promise.all([loadSkills(), readFile(resolve(ROOT, "README.md"), "utf8")])
+  test("keeps discovery separate from migration guidance while the plugin ships both groups", async () => {
+    const [skills, readme, guide, plugin] = await Promise.all([
+      loadSkills(),
+      readFile(resolve(ROOT, "README.md"), "utf8"),
+      readFile(resolve(ROOT, "docs/deprecated-skills.md"), "utf8"),
+      readManifest(PLUGIN_MANIFEST),
+    ])
     const active = skills.filter(skill => skill.status !== "deprecated").map(skill => skill.name)
     const deprecated = skills.filter(skill => skill.status === "deprecated").map(skill => skill.name)
-    expect(catalog.skills.map(skill => skill.name)).toEqual([...active, ...deprecated])
+    expect(catalog.skills.map(skill => skill.name)).toEqual(active)
+    expect(deprecatedCatalog.skills.map(skill => skill.name)).toEqual(deprecated)
+    expect(deprecatedCatalog.schemaVersion).toBe(catalog.schemaVersion)
+    expect(plugin.skills).toEqual(expect.arrayContaining(skills.map(skill => `./skills/${skill.name}`)))
+    expect(plugin.skills).toHaveLength(skills.length)
 
     const section = readme.match(/<!-- catalog:start -->([\s\S]*?)<!-- catalog:end -->/)?.[1] ?? ""
     const html = Bun.markdown.html(section, { tables: true })
-    const links = (markup: string) => [...markup.matchAll(/href="skills\/([^/]+)\/"/g)].map(match => match[1])
-    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? ""
-    const collapsed = html.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? ""
-    expect(links(table)).toEqual(active)
-    expect(links(collapsed)).toEqual(deprecated)
-    expect(Boolean(collapsed)).toBe(deprecated.length > 0)
+    const migration = Bun.markdown.html(guide, { tables: true })
+    const rows = (markup: string) => [...markup.matchAll(/<td><a href="(?:\.\.\/)?skills\/([^/]+)\/"/g)].map(match => match[1])
+    expect(rows(html)).toEqual(active)
+    expect(rows(migration)).toEqual(deprecated)
+    expect(html.match(/href="docs\/deprecated-skills\.md"/g) ?? []).toHaveLength(deprecated.length ? 1 : 0)
+    for (const name of deprecated) expect(migration).toContain(`<code>--skill ${name}</code>`)
+  })
+
+  test("keeps deprecated skill names out of tracked root entries and top-level text", async () => {
+    const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
+    const entries = new Set(tracked.split("\0").filter(Boolean).map(path => path.replace(/\/.*/, "")))
+    const words = (text: string) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `
+    const deprecated = (await loadSkills()).filter(skill => skill.status === "deprecated")
+    const names = new Set(deprecated.flatMap(skill => [words(skill.name), words(skill.displayName)]))
+    await Promise.all([...entries].map(async entry => {
+      const path = resolve(ROOT, entry)
+      const text = (await lstat(path)).isFile() ? await readFile(path, "utf8") : ""
+      for (const name of names) {
+        const found = words(entry).includes(name) || words(text).includes(name)
+        expect(found, `${entry} mentions deprecated skill ${name.trim()}`).toBe(false)
+      }
+    }))
   })
 })

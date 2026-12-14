@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "skills": [
+    {
+      "name": "ace",
+      "displayName": "Ace",
+      "description": "Use only for an explicit Ace invocation or an existing Ace mission. Supports deliver, learn, explore and decide. Skip standalone completion reviews, ordinary work, and questions about the name or installation.",
+      "summary": "Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews.",
+      "status": "deprecated",
+      "areas": [
+        "workflow",
+        "autonomy"
+      ],
+      "path": "skills/ace"
+    }
+  ]
+}

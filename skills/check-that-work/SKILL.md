@@ -1,6 +1,6 @@
 ---
 name: check-that-work
-description: Verify existing work against the original request, issue, acceptance criteria or handoff. Use for a completion audit, a disputed "done" claim, or an explicit request to track and prove requirements during delivery. Skip routine edits, general code review, brainstorming, and status questions that need no fresh checks. Leave existing Ace missions with Ace.
+description: Verify existing work against the original request, issue, acceptance criteria or handoff. Use for a completion audit, a disputed "done" claim, or an explicit request to track and prove requirements during delivery. Skip routine edits, general code review, brainstorming, and status questions that need no fresh checks. Leave existing missions with the skill that manages them.
 license: MIT
 metadata:
   display-name: Check That Work
@@ -17,7 +17,7 @@ Answer the user's question first. Can they rely on the work for the purpose they
 
 - **Review** is the default. Inspect the work and run permitted checks. Leave the deliverable, tests, requirements and mission state untouched. Use a disposable copy for checks that write files. Report the smallest fix or missing check. A request to verify grants no permission to repair, publish, spend, or contact external services.
 - **Delivery** requires an explicit request to implement or fix. Track the same outcomes during the work. Repair in scope, then verify again. Respect the user's limits and stop conditions.
-- For a status request about a running mission, consult its current record. Do not start, replace, resume or close someone else's mission to perform a review.
+- For a status request about a running mission, consult its current record. Use Ace for existing Ace missions. Do not start, replace, resume or close someone else's mission to perform a review.
 
 ## Recover the requirements
 
