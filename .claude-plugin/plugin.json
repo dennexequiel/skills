@@ -1,7 +1,7 @@
 {
   "name": "dennexequiel-skills",
   "version": "0.7.0",
-  "description": "Agent skills that come with receipts. Each skill includes usage guidance, evaluation scenarios and a way to verify the result.",
+  "description": "Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.",
   "author": {
     "name": "Denn Exequiel",
     "url": "https://github.com/dennexequiel"

@@ -1,6 +1,6 @@
 {
   "name": "dennexequiel-skills",
-  "description": "Agent skills that come with receipts.",
+  "description": "Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.",
   "private": true,
   "version": "0.7.0",
   "type": "module",

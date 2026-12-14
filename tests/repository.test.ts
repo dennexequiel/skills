@@ -6,7 +6,6 @@ const ROOT = resolve(import.meta.dir, "..")
 const VERSION_MANIFESTS = ["package.json", ".claude-plugin/plugin.json"]
 const PLUGIN_MANIFEST = ".claude-plugin/plugin.json"
 const MARKETPLACE_MANIFEST = ".claude-plugin/marketplace.json"
-const COLLECTION_LEAD = "Agent skills that come with receipts."
 
 function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value)
@@ -61,20 +60,20 @@ describe("Repository invariants", () => {
       .toBe(requireString(plugin, "description", PLUGIN_MANIFEST))
   })
 
-  test("keeps the collection description free of the skills it happens to contain", async () => {
-    const manifests = await Promise.all(
-      [PLUGIN_MANIFEST, MARKETPLACE_MANIFEST, "package.json"].map(async (path) =>
-        [path, requireString(await readManifest(path), "description", path)] as const),
-    )
-    const skillNames = (await readdir(resolve(ROOT, "skills"), { withFileTypes: true }))
-      .filter((entry) => entry.isDirectory())
-      .map(({ name }) => name)
-    for (const [path, description] of manifests) {
-      expect(description.startsWith(COLLECTION_LEAD)).toBe(true)
-      for (const name of skillNames) {
-        expect(`${path} names ${name}: ${description.toLowerCase().includes(name.replace(/-/g, " "))}`)
-          .toBe(`${path} names ${name}: false`)
-      }
+  test("keeps the collection description consistent and independent of the current skills", async () => {
+    const [pkg, plugin, marketplace, readme, entries] = await Promise.all([
+      readManifest("package.json"),
+      readManifest(PLUGIN_MANIFEST),
+      readManifest(MARKETPLACE_MANIFEST),
+      readFile(resolve(ROOT, "README.md"), "utf8"),
+      readdir(resolve(ROOT, "skills"), { withFileTypes: true }),
+    ])
+    const description = requireString(pkg, "description", "package.json")
+    expect(plugin.description).toBe(description)
+    expect(marketplace.description).toBe(description)
+    expect(readme).toContain(description)
+    for (const entry of entries) {
+      if (entry.isDirectory()) expect(description.toLowerCase()).not.toContain(entry.name.replace(/-/g, " "))
     }
   })
 })

@@ -2,11 +2,9 @@
 
 [![skills.sh](https://skills.sh/b/dennexequiel/skills)](https://skills.sh/dennexequiel/skills)
 
-Agent skills that come with receipts. No skill here asks you to take its word.
+Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.
 
-Each skill explains when to use it and what evidence supports a result. Evaluation scenarios cover when to activate, when to stay out of the way, and how to handle missing checks. Repository tests validate packaging and the behavior of the included tools.
-
-Every skill is independently installable and keeps its portable instructions separate from optional host integrations.
+Install a single skill or use the whole collection as a plugin. Each skill includes examples and evaluation scenarios that cover when it should activate, when it should stay out of the way, and what to do when evidence is missing.
 
 ## Skills
 
