@@ -4,7 +4,7 @@ Persist current truth separately from the audit trail. Use the host's mission to
 
 ## Criteria
 
-Give each criterion one stable ID, one observable outcome, a verification method, and a current state. Preserve the ID while recording an approved revision; retain retired criteria in history so evidence references remain interpretable.
+Give each criterion one stable ID, one observable outcome, all required verification methods, and a current state. Preserve the ID for approved revisions. Changes to the required methods invalidate the criterion's proof and exceptions. Retain retired criteria in history so evidence references remain interpretable.
 
 | State | Meaning | Completion treatment |
 | --- | --- | --- |

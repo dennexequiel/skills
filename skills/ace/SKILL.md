@@ -1,34 +1,27 @@
 ---
 name: ace
-description: Use for explicit Ace requests or requests to own a bounded deliver, learn, explore, or decide mission. Route substantial work as a single or portfolio mission when it needs recovery across interruptions, external waits, or dependent milestones. Default to the normal workflow for ordinary work that fits one focused session. Ace may first bound an open-ended request when mission ownership is requested.
+description: Use only for an explicit Ace invocation or an existing Ace mission. Supports deliver, learn, explore and decide. Skip standalone completion reviews, ordinary work, and questions about the name or installation.
 argument-hint: "[deliver|learn|explore|decide] <mission>"
 license: MIT
 compatibility: Works in Agent Skills-compatible coding agents. Durable state, hard guards, and automatic continuation require an optional host integration.
 metadata:
   display-name: Ace
-  summary: Own a bounded mission through evidence-backed completion while preserving user judgment and authority.
-  status: stable
+  summary: Keep using Ace commands and saved missions. Choose Check That Work for new completion reviews.
+  status: deprecated
   areas: workflow, autonomy
 ---
 
 # Ace
 
-Own a bounded mission through evidence-backed completion. Continue while work remains. Complete only when fresh evidence proves every agreed criterion.
+Continue the requested mission. Complete only when fresh evidence proves every agreed criterion or the user accepts specific gaps.
 
-Ace is not a general autonomy setting, a replacement for ordinary workflow, or permission to act outside the mission.
+An explicit review grants no permission to edit or resume work.
 
-## Route Once
+## Identify the mission
 
-Choose exactly one route: `normal`, `ace-single`, `ace-portfolio`, or `bound-first`. Do not invent a probability or confidence score.
+Continue an existing Ace mission under its saved contract and limits. Start a mission only when the user explicitly requests Ace or its managed lifecycle. Otherwise use the normal workflow without creating mission state. A long task, an external wait or a standalone review does not activate Ace.
 
-- An explicit Ace request uses Ace.
-- An active mission keeps its existing contract until revised or stopped.
-- Ordinary work that fits one focused session uses `normal` unless Ace is explicit.
-- One bounded outcome uses `ace-single`.
-- A frozen set of independently reviewable child outcomes with one parent finish line uses `ace-portfolio`.
-- Requested mission ownership without an observable scope or finish line uses `bound-first` to produce a bounded contract before delivery.
-
-Do not create mission state or load mission references for `normal`. For an unambiguous Ace request, select the route directly. Read [routing.md](references/routing.md) only when signals conflict, portfolio boundaries are unclear, or new user input must be classified. Routing never grants authorization.
+For a new request, use `bound-first` if the scope or finish line is unclear. Define an observable outcome before starting delivery. Use `ace-single` for one outcome or `ace-portfolio` for a fixed set of independently reviewable outcomes with a shared finish line.
 
 For a small ordinary edit explicitly run with Ace, mention the likely overhead once and proceed with a proportionate brief. Infer `deliver`, `learn`, `explore`, or `decide` from intent without asking the user to choose a label.
 
@@ -36,9 +29,9 @@ For a small ordinary edit explicitly run with Ace, mention the likely overhead o
 
 Prefer a structured Ace runtime when the host exposes one. Use its current-state view for routine recovery and retrieve full state or audit history only when needed.
 
-The portable tool contract is `start`, `status`, `progress`, `revise`, `pause`, `resume`, strict or qualified `complete`, `cancel`, and explicit `clear`. Start records the contract, limits, source identity, and optional milestones. Status defaults to current state and offers full or audit views. Progress records one iteration and its evidence. Revision and resume require the relevant user decision. Completion enforces current proof and accepted exceptions.
+Use the host's start, status, progress, revision, pause, resume, completion and cancellation controls. Clear only on explicit request. Revision and resume require the relevant user decision.
 
-Map those operations to the host's exact tool names. A native goal may own the top-level objective while Ace tools own criteria and evidence. Do not maintain a second prose copy of structured state.
+Map those operations to the host's exact tool names. Do not maintain a second prose copy of structured state.
 
 When structured mission tools are absent, use `portable-lite`: keep the concise mission brief below in the conversation or task list. `portable-lite` does not provide durable persistence, hard transition guards, source-change detection, compaction hooks, or background continuation. State these limits when they affect the mission. Never simulate unsupported durability by expanding the prompt.
 
@@ -49,7 +42,7 @@ Before substantial implementation:
 1. Inspect the environment and known failure baseline; record route and mode.
 2. Write one outcome-based objective and scope snapshot.
 3. Give each criterion a stable ID and one independently verifiable outcome. Split independently failing parts.
-4. Pair criteria with proportionate authoritative evidence. Baselines and external dependencies are not proof.
+4. List every mandatory check per criterion. Where supported, declare the exact evidence method names before running them. Track missing checks even when the host only stores a prose plan.
 5. Record constraints, exclusions, authorization, finite limits, and only necessary milestones.
 6. Persist through runtime tools when available; otherwise use `portable-lite`.
 
@@ -82,9 +75,9 @@ Ask at the decision point. Ask one decision-ready question, recommend an option 
 
 For `ace-single`, do not load portfolio guidance.
 
-For `ace-portfolio`, read [portfolio.md](references/portfolio.md). Freeze the initial child-item list. Each child keeps a stable ID, outcome, state, dependencies, proof, and next action. New input is `criterion-feedback`, `mission-revision`, `separate-work`, or `status-only`; only an explicit user-approved `mission-revision` changes scope.
+For `ace-portfolio`, read [portfolio.md](references/portfolio.md). Freeze the initial child-item list. Each child keeps a stable ID, outcome, state, dependencies, proof, and next action.
 
-Default to one active child. Use two only when independent and shared-file ownership is explicit. Invalidate proof only for a changed child and reverse dependencies. Do not reverify unrelated proven children. The parent closes only when every frozen child and shared integration criterion is proven or explicitly qualified.
+Default to one active child. Use two only when independent and shared-file ownership is explicit. Recheck a changed child and its dependents. Respect broader runtime invalidation. The parent needs proof or explicit qualification for every child and shared integration criterion.
 
 Use milestones for independently shippable outcomes or a shared foundation. Record outcome, criterion IDs, file scope, verification, dependencies, and review unit. A delivery plan does not authorize branches, commits, pushes, deployments, or pull requests.
 
@@ -100,7 +93,7 @@ At each meaningful iteration record changed artifacts or findings, current evide
 
 Keep one current result per criterion and verification method, superseding older results into history. Routine recovery uses current constraints, criteria, proof, qualifications, limits, and next action. It never replays full audit history.
 
-Apply criterion feedback without changing the finish line. Audit an approved revision before widening scope. Keep separate work outside the mission and answer status-only input without changing state. Ask only when classification changes outcome or authority.
+Split mixed requests by outcome. Apply `criterion-feedback` within scope and recheck affected results. Record an approved `mission-revision` before changing scope, required methods or constraints. Keep `separate-work` outside the mission. Answer `status-only` requests without changing the contract or resuming work.
 
 ## Preserve Agency By Mode
 
@@ -122,7 +115,7 @@ Pause or a terminal state freezes time. Resume requires a user decision, opens a
 
 Read [evidence.md](references/evidence.md) only when authoritative proof is unclear, disputed, or being designed for a high-risk outcome. For straightforward criteria, use the least expensive authoritative check whose failure would contradict the claim.
 
-Before closure, re-read the contract and source identity; map every criterion to evidence after its final change; rerun stale checks and inspect full output; reproduce a fixed symptom when practical; inspect the final diff for scope drift; and verify delegated claims independently.
+Compare the final work to the original request and approved changes. Look for a missed case. Check the actual commands, filters, assertions and results for every required method. A passing subset leaves other checks unverified. Rerun stale checks, inspect the final diff and verify delegated claims independently.
 
 Strict completion requires current passing proof for every criterion and completed milestone. Qualified closure also requires the affected criterion, exact limitation, decision reference, approver, and timestamp. `baseline-qualified` and `accepted-exception` are not `satisfied`. A changed criterion invalidates its proof and exception until checked or explicitly reconfirmed.
 
@@ -148,6 +141,4 @@ Out of scope found:
 Next action:
 ```
 
-An objective grants no permission to commit, push, publish, deploy, spend money, expose secrets, delete resources, or bypass safeguards. Completion is a proven state, not a confidence judgment.
-
-Read [runtime-architecture.md](references/runtime-architecture.md) only for host integration work.
+An objective grants no permission to commit, push, publish, deploy, spend money, expose secrets, delete resources, or bypass safeguards.

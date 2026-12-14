@@ -1,18 +1,14 @@
 import { describe, expect, test } from "bun:test"
-import { access, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
+import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import catalog from "../catalog.json"
 import { requireReleaseVersion } from "../scripts/release-version"
-import { hasCompletedAceStatusInvocation } from "../scripts/smoke-opencode"
 
 const root = resolve(import.meta.dir, "..")
 const skill = await readFile(resolve(root, "skills/ace/SKILL.md"), "utf8")
 const partnership = await readFile(
   resolve(root, "skills/ace/references/partnership.md"),
-  "utf8",
-)
-const routing = await readFile(
-  resolve(root, "skills/ace/references/routing.md"),
   "utf8",
 )
 const portfolio = await readFile(
@@ -31,18 +27,6 @@ const plugin = await readFile(
   resolve(root, "adapters/opencode/plugin/ace.ts"),
   "utf8",
 )
-const triggers = JSON.parse(
-  await readFile(resolve(root, "evals/ace/triggers.json"), "utf8"),
-) as {
-  positive: string[]
-  negative: string[]
-  ambiguous: Array<{ prompt: string; expected: string }>
-}
-const catalog = JSON.parse(
-  await readFile(resolve(root, "catalog.json"), "utf8"),
-) as {
-  skills: Array<{ name: string; status: string; areas: string[] }>
-}
 const aceCatalogEntry = catalog.skills.find(({ name }) => name === "ace")
 const compatibility = await readFile(
   resolve(root, "docs/compatibility.md"),
@@ -272,6 +256,56 @@ console.log(JSON.stringify({
   cancelledAgain,
   cancelledRevisionPreserved: cancelledAfterEdit.revision === cancelledAfterGuard.revision,
 }))
+`
+
+const REQUIRED_CHECKS_SCENARIO = String.raw`
+import { AcePlugin } from "./adapters/opencode/plugin/ace.ts"
+const hooks = await AcePlugin({ client: {}, project: { id: "checks" }, directory: process.env.XDG_STATE_HOME })
+const run = (name, args) => hooks.tool[name].execute(args, { sessionID: "csv" })
+const status = async () => JSON.parse(await run("ace_status", { detail: "current" }))
+const criterion = { id: "C1", text: "CSV fields round-trip" }
+const start = (requiredMethods) => run("ace_start", {
+  objective: "Check export",
+  sourceIdentity: { value: "fixture-1", freshnessPolicy: "Static fixture" },
+  criteria: [{ ...criterion, requiredMethods }],
+  verificationPlan: ["Check empty fields and all CSV regressions"],
+  milestones: [{ id: "M1", outcome: "Verified export", criterionIDs: ["C1"], fileScope: ["format.mjs"], verification: "CSV checks", reviewUnit: "export", branchName: "fix/csv-fields", authorizationState: "not-authorized" }],
+})
+const pass = (method) => run("ace_progress", {
+  sourceIdentity: "fixture-1", madeProgress: true, summary: method, nextAction: "Verify coverage",
+  evidence: [{ criterionIDs: ["C1"], method, result: "passed", summary: method }],
+})
+const closeMilestone = () => run("ace_progress", {
+  madeProgress: true, summary: "Close milestone", nextAction: "Check completion",
+  milestoneUpdates: [{ id: "M1", state: "closed" }],
+})
+const revise = (item) => run("ace_revise", {
+  criteria: [item], decisionReference: "U2", approver: "user",
+  decidedAt: "2026-09-22T01:30:00Z", reason: "Use the agreed checks",
+})
+const error = async (action) => {
+  try { await action(); return "NO_ERROR" } catch (failure) { return failure.message }
+}
+const invalid = await error(() => start(["focused", " focused "]))
+await start(["suite", "focused"])
+await pass("focused")
+const partial = await run("ace_status", { detail: "criteria" })
+const milestone = await error(closeMilestone)
+const strict = await error(() => run("ace_complete", { finalVerification: "Focused pass" }))
+await revise(criterion)
+const retained = (await status()).criteria[0].requiredMethods
+await pass("suite")
+await closeMilestone()
+await revise({ ...criterion, requiredMethods: ["focused", "suite"] })
+const unchanged = (await status()).milestones[0].state
+await revise({ ...criterion, requiredMethods: ["round-trip"] })
+const revised = await status()
+await pass("round-trip")
+await closeMilestone()
+await run("ace_complete", { finalVerification: "Round-trip verified" })
+console.log(JSON.stringify({ invalid, partial, milestone, strict, retained, unchanged,
+  reopened: revised.milestones[0].state, stale: revised.criteria[0].state,
+  completed: (await status()).status }))
 `
 
 const STABILIZATION_SCENARIO = String.raw`
@@ -762,45 +796,33 @@ describe("Ace portable contract", () => {
   })
 
   test("bounds initially open-ended missions with finite defaults", () => {
-    expect(skill).toContain("Ace may first bound an open-ended request")
+    expect(skill).toContain("`bound-first`")
     expect(skill).toContain(
       "20 continuation cycles, 60 minutes, and 3 consecutive stalled iterations",
     )
   })
 
-  test("uses closed routing without invented confidence", () => {
-    for (const route of [
-      "`normal`",
-      "`ace-single`",
-      "`ace-portfolio`",
-      "`bound-first`",
-    ]) {
-      expect(skill).toContain(route)
-      expect(routing).toContain(route)
-    }
-    expect(routing).toContain("Judge each signal independently")
-    expect(routing).toContain("Apply the first matching rule")
-    expect(routing).toContain("Routing never grants authorization")
-    expect(skill).toContain("Do not invent a probability or confidence score")
-  })
-
   test("freezes portfolio scope and classifies later input", () => {
     expect(skill).toContain("Freeze the initial child-item list")
     expect(portfolio).toContain("The snapshot is the mission boundary")
-    expect(portfolio).toContain("A new child requires an explicit `mission-revision`")
+    expect(portfolio).toContain(
+      "A new child requires an explicit `mission-revision`",
+    )
     for (const relationship of [
       "`criterion-feedback`",
       "`mission-revision`",
       "`separate-work`",
       "`status-only`",
     ]) {
-      expect(routing).toContain(relationship)
+      expect(skill).toContain(relationship)
     }
   })
 
   test("keeps evidence proportional without weakening proof", () => {
     expect(evidence).toContain("Use the least expensive authoritative check")
-    expect(evidence).toContain("Do not weaken proof merely to reduce Ace overhead")
+    expect(evidence).toContain(
+      "Do not weaken proof merely to reduce Ace overhead",
+    )
   })
 
   test("uses portable-lite and conditional references within route budgets", () => {
@@ -810,20 +832,13 @@ describe("Ace portable contract", () => {
     )
     expect(skill).toContain("For `ace-single`, do not load portfolio guidance")
     expect(skill).toContain(
-      "Read [routing.md](references/routing.md) only when signals conflict",
-    )
-    expect(skill).toContain(
       "Read [mission-state.md](references/mission-state.md) only when a state decision cannot be made",
     )
     expect(skill).toContain(
       "Read [evidence.md](references/evidence.md) only when authoritative proof is unclear",
     )
     expect(Buffer.byteLength(skill)).toBeLessThanOrEqual(12_000)
-    expect(Buffer.byteLength(skill + routing)).toBeLessThanOrEqual(16_000)
     expect(Buffer.byteLength(skill + portfolio)).toBeLessThanOrEqual(14_500)
-    expect(Buffer.byteLength(skill + routing + portfolio)).toBeLessThanOrEqual(
-      18_000,
-    )
   })
 
   test("requires evidence and finite terminal states", () => {
@@ -841,17 +856,11 @@ describe("Ace portable contract", () => {
 })
 
 describe("Ace distribution", () => {
-  test("has routing coverage on both sides of its activation boundary", () => {
-    expect(triggers.positive.length).toBeGreaterThanOrEqual(5)
-    expect(triggers.negative.length).toBeGreaterThanOrEqual(5)
-    expect(triggers.ambiguous.length).toBeGreaterThanOrEqual(2)
-  })
-
   test("publishes honest maturity and per-skill compatibility metadata", () => {
     expect(aceCatalogEntry).toEqual(
       expect.objectContaining({
         name: "ace",
-        status: "stable",
+        status: "deprecated",
         areas: ["workflow", "autonomy"],
       }),
     )
@@ -859,7 +868,7 @@ describe("Ace distribution", () => {
     expect(compatibility).toContain("Smoke-tested")
     expect(compatibility).toContain("Automation adapter")
     expect(compatibility).toContain(
-      "| [Ace](../skills/ace/) | OpenCode | Yes | Yes (`bun run smoke:opencode`) | Yes |",
+      "| [Ace](../skills/ace/) | OpenCode 1 | Yes | Yes (`bun run smoke:opencode`) | Yes |",
     )
     expect(compatibility).toContain(
       "| [Ace](../skills/ace/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No |",
@@ -876,32 +885,6 @@ describe("Ace distribution", () => {
     expect(compatibility).not.toContain(
       "stopping, and upgrade behavior have automated smoke tests",
     )
-  })
-
-  test("requires a completed structured ace_status tool event for smoke verification", () => {
-    const completedToolEvent = JSON.stringify({
-      type: "tool_use",
-      part: {
-        type: "tool",
-        tool: "ace_status",
-        state: {
-          status: "completed",
-          output: "No Ace mission exists for this session.",
-        },
-      },
-    })
-    const echoedTextEvent = JSON.stringify({
-      type: "text",
-      part: { text: "ace_status: No Ace mission exists for this session." },
-    })
-
-    expect(hasCompletedAceStatusInvocation(completedToolEvent)).toBe(true)
-    expect(hasCompletedAceStatusInvocation(echoedTextEvent)).toBe(false)
-    expect(
-      hasCompletedAceStatusInvocation(
-        "ace_status: No Ace mission exists for this session.",
-      ),
-    ).toBe(false)
   })
 
   test("keeps repository and skill installation guidance at the right scope", () => {
@@ -925,88 +908,22 @@ describe("Ace distribution", () => {
     }
     expect(plugin).toContain("../../../skills/ace/runtime/index.ts")
   })
-
-  test("installs a complete OpenCode bundle and protects existing files", async () => {
-    const configRoot = await mkdtemp(join(tmpdir(), "ace-opencode-"))
-    await writeFile(
-      resolve(configRoot, "package.json"),
-      JSON.stringify({
-        dependencies: { "@opencode-ai/plugin": "1.18.5" },
-      }),
-      "utf8",
-    )
-    const runInstaller = async (...args: string[]) => {
-      const process = Bun.spawn(
-        ["bun", "scripts/install-opencode.ts", ...args],
-        {
-          cwd: root,
-          env: { ...Bun.env, OPENCODE_CONFIG_DIR: configRoot },
-          stdout: "pipe",
-          stderr: "pipe",
-        },
-      )
-      const [exitCode, stdout, stderr] = await Promise.all([
-        process.exited,
-        new Response(process.stdout).text(),
-        new Response(process.stderr).text(),
-      ])
-      return { exitCode, stdout, stderr }
-    }
-
-    try {
-      const help = await runInstaller("--help")
-      expect(help.exitCode).toBe(0)
-      expect(help.stdout).toContain("Usage: bun run install:opencode [--force]")
-      expect(
-        await access(resolve(configRoot, "skills/ace")).then(
-          () => true,
-          () => false,
-        ),
-      ).toBe(false)
-
-      const first = await runInstaller()
-      expect(first.exitCode).toBe(0)
-      await access(resolve(configRoot, "skills/ace/LICENSE"))
-      await access(resolve(configRoot, "skills/ace/references/evidence.md"))
-      await access(resolve(configRoot, "skills/ace/references/routing.md"))
-      await access(resolve(configRoot, "skills/ace/references/portfolio.md"))
-      await access(resolve(configRoot, "commands/ace.md"))
-      await access(resolve(configRoot, "plugins/ace.ts"))
-      const installedPlugin = await readFile(
-        resolve(configRoot, "plugins/ace.ts"),
-        "utf8",
-      )
-      expect(installedPlugin).toContain("function parseAceState")
-      expect(installedPlugin).not.toContain(
-        "../../../skills/ace/runtime/index.ts",
-      )
-
-      const second = await runInstaller()
-      expect(second.exitCode).not.toBe(0)
-      expect(second.stderr).toContain("would overwrite")
-
-      const obsolete = resolve(configRoot, "skills/ace/references/obsolete.md")
-      await writeFile(obsolete, "obsolete\n", "utf8")
-      const forced = await runInstaller("--force")
-      expect(forced.exitCode).toBe(0)
-      expect(
-        await access(obsolete).then(
-          () => true,
-          () => false,
-        ),
-      ).toBe(false)
-      await access(resolve(configRoot, "skills/ace/references/evidence.md"))
-      await access(resolve(configRoot, "skills/ace/references/routing.md"))
-      await access(resolve(configRoot, "skills/ace/references/portfolio.md"))
-      await access(resolve(configRoot, "commands/ace.md"))
-      await access(resolve(configRoot, "plugins/ace.ts"))
-    } finally {
-      await rm(configRoot, { force: true, recursive: true })
-    }
-  })
 })
 
 describe("Ace OpenCode state", () => {
+  test("guards missing checks through recovery, milestone closure and revision", async () => {
+    const result = await runAcePluginScenario(REQUIRED_CHECKS_SCENARIO)
+    expect(result.invalid).toContain("unique method names")
+    expect(result.partial).toContain("unverified=suite")
+    expect(result.milestone).toContain("cannot close")
+    expect(result.strict).toContain("needs current passing evidence for suite")
+    expect(result.retained).toEqual(["focused", "suite"])
+    expect(result.unchanged).toBe("closed")
+    expect(result.reopened).toBe("pending")
+    expect(result.stale).toBe("verification-stale")
+    expect(result.completed).toBe("completed")
+  })
+
   test("rejects whitespace-only start and completion fields before writing state", async () => {
     const result = await runAcePluginScenario(WHITESPACE_SCENARIO)
 
@@ -1174,7 +1091,9 @@ describe("Ace OpenCode state", () => {
     expect(resultBoolean(result, "warning")).toBe(true)
     expect(resultString(result, "limitedStatus")).toBe("limit-reached")
     expect(resultNumber(result, "limitedElapsed")).toBe(240_000)
-    expect(resultString(result, "compacted")).toContain("Preserve the entire approval boundary")
+    expect(resultString(result, "compacted")).toContain(
+      "Preserve the entire approval boundary",
+    )
     expect(resultString(result, "migratedStatus")).toBe("active")
     expect(resultNumber(result, "migratedElapsed")).toBe(900_000)
     expect(resultBoolean(result, "migratedIncomplete")).toBe(true)
@@ -1188,10 +1107,16 @@ describe("Ace OpenCode state", () => {
     expect(resultString(result, "partial")).toContain("Criterion C1 is active")
     expect(resultString(result, "currentC1")).toBe("satisfied")
     expect(resultString(result, "currentC2")).toBe("active")
-    expect(resultString(result, "oldException")).toContain("Criterion C2 is active")
-    expect(resultString(result, "closed")).toContain("closed with qualifications")
+    expect(resultString(result, "oldException")).toContain(
+      "Criterion C2 is active",
+    )
+    expect(resultString(result, "closed")).toContain(
+      "closed with qualifications",
+    )
     expect(resultString(result, "reusedID")).toContain("C2 is retired")
-    expect(resultString(result, "retiredReadable")).toContain('"retiredCriteria"')
+    expect(resultString(result, "retiredReadable")).toContain(
+      '"retiredCriteria"',
+    )
     expect(resultString(result, "pausedTool")).toContain("mission is paused")
     expect(resultString(result, "pausedControl")).toBe("NO_ERROR")
     expect(resultNumber(result, "changedArtifactStalls")).toBe(0)

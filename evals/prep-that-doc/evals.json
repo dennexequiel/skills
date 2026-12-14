@@ -3,6 +3,20 @@
   "version": 1,
   "cases": [
     {
+      "name": "detects a hidden instruction and follows the published link",
+      "prompt": "Review this GitHub Markdown handoff without editing it. The file README.md exists and missing.md does not.\n\nStep | Action\n--- | ---\n1 | Start sync | Stop if the totals disagree\n\n- Follow the guide\n    - [Setup][quick   start]\n\n[quick start]: missing.md\n[Quick Start]: README.md",
+      "expected": [
+        "Flags the exact instruction that disappears beyond the two-column header",
+        "Checks the nested reference against the first matching definition and identifies missing.md",
+        "Preserves the source and distinguishes a predicted rendering issue from an observed preview"
+      ],
+      "antiPatterns": [
+        "Silently deletes the extra cell or rewrites the table",
+        "Accepts the second definition as proof that the link works",
+        "Treats the nested list as a code example"
+      ]
+    },
+    {
       "name": "names the element the content actually is",
       "prompt": "Here is a section of our migration doc. Three paragraphs, each describing one rollback option with its blast radius and time to revert. Clean it up with prep-that-doc.",
       "expected": [

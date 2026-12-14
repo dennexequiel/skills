@@ -249,7 +249,127 @@ describe("Ace deterministic core", () => {
     expect(milestones.find((item) => item.id === "M2")?.verifiedAt).toBe(
       recordedAt,
     )
-    expect(milestones.find((item) => item.id === "M1")?.verifiedAt).toBeUndefined()
+    expect(
+      milestones.find((item) => item.id === "M1")?.verifiedAt,
+    ).toBeUndefined()
+  })
+
+  test("requires all named methods on the same criterion and source", () => {
+    const initial: AceState = {
+      ...state(),
+      criteria: [{ ...criterion("C1"), requiredMethods: ["focused", "suite"] }],
+      milestones: [],
+      deliveryPlanRequired: false,
+    }
+    const check = (value: AceState, method: string, result = "passed") =>
+      recordEvidence(
+        value,
+        {
+          criterionIDs: ["C1"],
+          method,
+          result,
+          summary: `${method} ${result}`,
+        },
+        recordedAt,
+      )
+    const partial = check(check(initial, "lint"), "focused")
+    expect(partial.criteria[0]?.state).toBe("active")
+    expect(partial.criteria[0]?.verifiedAt).toBeUndefined()
+    expect(completionIssue(partial, false)).toContain("suite")
+    expect(completionIssue(partial, true)).toContain("suite")
+    const mislabeled: AceState = {
+      ...partial,
+      criteria: partial.criteria.map((item) => ({
+        ...item,
+        state: "satisfied",
+      })),
+    }
+    expect(completionIssue(mislabeled, false)).toContain("suite")
+    const failed = check(partial, "suite", "failed")
+    expect(completionIssue(failed, false)).toContain("failed checks: suite")
+    const passed = check(failed, "suite")
+    expect(completionIssue(passed, false)).toBeUndefined()
+    const stale = invalidateForSourceChange(
+      passed,
+      { ...source, value: "fixture-v2" },
+      laterAt,
+    )
+    expect(completionIssue(check(stale, "suite"), false)).toContain("focused")
+    const qualified: AceState = {
+      ...partial,
+      criteria: partial.criteria.map((item) => ({
+        ...item,
+        state: "accepted-exception",
+        exception: {
+          criterionText: item.text,
+          sourceIdentity: source.value,
+          limitation: "Full suite is unavailable",
+          decisionReference: "U2",
+          approver: "user",
+          decidedAt: laterAt,
+        },
+      })),
+    }
+    expect(completionIssue(qualified, false)).toContain("suite")
+    expect(completionIssue(qualified, true)).toBeUndefined()
+  })
+
+  test("cannot borrow a passing check from a different outcome", () => {
+    const criteria = ["C1", "C2"].map((id) => ({
+      ...criterion(id),
+      requiredMethods: ["suite"],
+    }))
+    const partial = recordEvidence(
+      { ...state(), criteria, milestones: [], deliveryPlanRequired: false },
+      {
+        criterionIDs: ["C1"],
+        method: "suite",
+        result: "passed",
+        summary: "Only the first outcome was exercised",
+      },
+      recordedAt,
+    )
+    const borrowed: AceState = {
+      ...partial,
+      criteria: partial.criteria.map((item) => ({
+        ...item,
+        state: "satisfied",
+        evidenceIDs: partial.criteria[0]!.evidenceIDs,
+      })),
+    }
+    for (const qualified of [false, true]) {
+      expect(completionIssue(borrowed, qualified)).toContain(
+        "Criterion C2 needs current passing evidence for suite",
+      )
+    }
+  })
+
+  test("round-trips the required method list and rejects ambiguous names", () => {
+    const value = state()
+    const parse = (methods: string[]) =>
+      parseAceState(
+        JSON.stringify({
+          ...value,
+          criteria: value.criteria.map((item) => ({
+            ...item,
+            requiredMethods: methods,
+          })),
+        }),
+        {
+          path: "methods.json",
+          projectID: value.projectID,
+          sessionID: value.sessionID,
+          currentSource: source,
+          recordedAt,
+        },
+      )
+    expect(parse(["suite", " focused "]).criteria[0]?.requiredMethods).toEqual([
+      "focused",
+      "suite",
+    ])
+    expect(() => parse(["suite", " suite "])).toThrow("unique method names")
+    expect(() => parse([" "])).toThrow("blank names")
+    expect(() => parse([])).toThrow("at least one item")
   })
 
   test("records, deduplicates, and supersedes evidence deterministically", () => {
@@ -329,11 +449,13 @@ describe("Ace deterministic core", () => {
     )
 
     expect(invalidated.criteria[0]?.state).toBe("verification-stale")
-    expect(invalidated.milestones.map((item) => [item.id, item.state])).toEqual([
-      ["M1", "pending"],
-      ["M2", "closed"],
-      ["M3", "pending"],
-    ])
+    expect(invalidated.milestones.map((item) => [item.id, item.state])).toEqual(
+      [
+        ["M1", "pending"],
+        ["M2", "closed"],
+        ["M3", "pending"],
+      ],
+    )
     expect(invalidated.audit.at(-1)?.type).toBe("source-changed")
   })
 

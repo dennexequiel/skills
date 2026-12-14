@@ -9,7 +9,9 @@ Interpret this Ace request according to that skill:
 
 $ARGUMENTS
 
-For a new mission, apply the skill's closed routing workflow before creating state. A user's `/ace <objective>` or `/ace <mode> <objective>` invocation is an explicit Ace request in every mode. Route it as `ace-single`, `ace-portfolio`, or `bound-first`; never send it to `normal`. Honor the requested mode or infer it from intent without reconfirmation. Mention likely overhead once for an ordinary edit; a short mission in `learn`, `explore`, or `decide` does not need a warning just for being short. When considering Ace implicitly, keep ordinary work in the normal workflow without calling `ace_start`. Existing mission controls preserve the contract and limits.
+Check for the Ace tools before using mission controls. If absent, use the portable workflow for a new request. For a saved mission, report that its state and controls are unavailable. Never simulate a resume or start a replacement mission. The tool instructions below apply only when the adapter is present.
+
+For a new mission, list every mandatory check in its criterion's `requiredMethods`. Record each result under that exact `evidence.method` name. Compare the prose `verificationPlan` with actual output before closure, including for saved missions without named checks.
 
 When starting a mission, inspect context, resolve only consequential ambiguity, define independently verifiable criteria and their evidence, and plan criterion-linked milestones when work spans independent review units. Put the route and scope snapshot in the objective or constraints so the current adapter preserves them. For a portfolio, record the exact child list and model each child or shared foundation as a criterion-linked milestone. Call `ace_start` and begin execution in this turn.
 

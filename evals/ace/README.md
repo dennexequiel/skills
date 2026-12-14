@@ -11,7 +11,7 @@ The cases emphasize the boundaries most likely to regress:
 - choosing the normal workflow for ordinary work without creating mission state,
 - honoring explicit Ace requests and preserving existing missions through small final steps,
 - preserving bounded learning, exploration, and decision missions without mode-selection friction,
-- adopting Ace when recovery, external waits, or substantial dependent milestones require it,
+- preserving explicitly requested missions across interruptions, external waits and dependent milestones,
 - turning vague aspirations into finishable missions,
 - avoiding needless questions when context is sufficient,
 - preserving user reasoning in learning mode,
@@ -24,7 +24,7 @@ The cases emphasize the boundaries most likely to regress:
 
 The adapter regression suite exercises state transitions and structured evidence in temporary workspaces. It cannot establish that an agent ran a claimed check or accurately captured user intent. Behavioral evaluation must inspect actual actions and artifacts, including the source state a check covered.
 
-For promotion, exercise a representative mission with pause/resume, a source change after verification, a user-accepted qualification, and a final criterion matrix. Record the model, skill source revision, artifacts, and result. Compare the same request without the skill when running model evaluations. Host packaging checks and schema-valid eval fixtures provide different evidence from an executed mission.
+For compatibility checks, exercise a representative mission with pause/resume, a source change after verification, a user-accepted qualification, and a final criterion matrix. Record the model, skill source revision, artifacts, and result. Compare the same request without the skill when running model evaluations. Host packaging checks and schema-valid eval fixtures provide different evidence from an executed mission.
 
 The [stabilization evaluation](results/2026-09-05.md) records a paired portable run, independent test results, and the limits of that evidence.
 

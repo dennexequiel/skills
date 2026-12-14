@@ -24,6 +24,8 @@ Prefer link labels that describe the destination or action. Inline links and ful
 
 `element-table` names the manual observation that a comparison would benefit from a table. The scanner's `table-underfit` candidate concerns an existing table's dimensions; these are different questions.
 
+When a row has extra cells, check which text reaches the reader. Quote any lost condition and confirm its intended placement before changing the table. A literal pipe can split a cell even inside code. Check the destination's escaping rules.
+
 ## Tables And Lists
 
 A comparison table needs at least two columns carrying distinct information. A one-column table may be a layout convention; do not convert it automatically. One data row can still be useful in a stable schema or reference format. GitHub Flavored Markdown (GFM) permits body rows with different cell counts, so an uneven row is not automatically a syntax defect. See the [GFM table specification](https://github.github.com/gfm/#tables-extension-).

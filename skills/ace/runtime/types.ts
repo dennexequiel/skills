@@ -1,11 +1,6 @@
 export type AceMode = "deliver" | "learn" | "explore" | "decide"
 export type AceStatus =
-  | "active"
-  | "paused"
-  | "blocked"
-  | "limit-reached"
-  | "completed"
-  | "cancelled"
+  "active" | "paused" | "blocked" | "limit-reached" | "completed" | "cancelled"
 export type CriterionState =
   | "pending"
   | "active"
@@ -33,6 +28,7 @@ export type UserDecision = {
 export type Criterion = {
   id: string
   text: string
+  requiredMethods?: string[] | undefined
   state: CriterionState
   evidenceIDs: string[]
   verifiedSourceIdentity?: string | undefined

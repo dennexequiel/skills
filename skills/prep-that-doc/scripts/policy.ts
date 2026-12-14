@@ -16,8 +16,8 @@ export const DEFAULT_CONFIG: PrepdocConfig = {
 
 export const PROFILE_SECTIONS: Readonly<Record<ResolvedProfile, readonly (readonly string[])[]>> = {
   generic: [],
-  pr: [["Summary", "Overview", "Changes", "Purpose"], ["Testing", "Tests", "Validation", "Verification"]],
-  readme: [["Install", "Installation", "Quickstart", "Getting started"], ["Use", "Usage", "Quickstart", "Examples"]],
+  pr: [["Summary", "Overview", "Changes", "Purpose"], ["Testing", "Tests", "Validation", "Verification", "Evidence"]],
+  readme: [["Install", "Installation", "Quickstart", "Getting started"], ["Use", "Using", "Usage", "Quickstart", "Examples", "Commands"]],
   adr: [["Context", "Status"], ["Decision", "Consequences"]],
   runbook: [["Procedure", "Steps", "Runbook"], ["Rollback", "Recovery"]],
   cutover: [["Rollback", "Backout"], ["Validation", "Verify"]],

@@ -1,7 +1,7 @@
 type Range = { start: number; end: number }
 
 export type Heading = { line: number; depth: number; title: string; start: number; end: number }
-export type Table = { line: number; columns: number; rows: number; text: string }
+export type Table = { line: number; columns: number; rows: number; text: string; extraCells: Array<{ offset: number; text: string }> }
 export type MarkdownRegions = {
   prose: string
   linkSource: string
@@ -18,6 +18,9 @@ const HEADING = /^ {0,3}(#{1,6})[ \t]+(.+?)(?:[ \t]+#+)?[ \t]*$/
 const FRONTMATTER = /^(---|\.\.\.)\s*$/
 const QUOTE = /^ {0,3}>/
 const INDENTED_CODE = /^(?: {4}|\t)/
+const LIST_MARKER = /^ {0,3}(?:[-+*]|\d{1,9}[.)])([ \t]+|$)/
+const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/
+const TAB_WIDTH = 4
 const REFERENCE_DEFINITION = /^ {0,3}\[[^\]]+\]:\s*\S/
 const GENERATED = /@generated|(?:code |file |document )?generated (?:by|file|document)|do not edit/i
 const TABLE_DIVIDER_CELL = /^\s*:?-{3,}:?\s*$/
@@ -41,13 +44,37 @@ function lineEnd(source: string, start: number): number {
   return end === -1 ? source.length : end
 }
 
+function expandIndent(line: string): string {
+  return line.replace(/^[ \t]+/, (prefix) => {
+    let width = 0
+    for (const char of prefix) width += char === "\t" ? TAB_WIDTH - width % TAB_WIDTH : 1
+    return " ".repeat(width)
+  })
+}
+
+// Indented code starts four columns past the current list item's content.
+function listContent(line: string, indents: number[]): string {
+  const width = line.search(/\S/)
+  if (width < 0) return ""
+  while (indents.length && width < (indents.at(-1) ?? 0)) indents.pop()
+  const parent = indents.at(-1) ?? 0
+  const content = line.slice(parent)
+  if (THEMATIC_BREAK.test(content)) return content
+  const marker = content.match(LIST_MARKER)
+  if (!marker) return content
+  const padding = marker[1]?.length ?? 0
+  const start = marker[0].length - padding + (padding > 4 || !padding ? 1 : padding)
+  indents.push(parent + start)
+  return content.slice(start)
+}
+
 function tableCells(line: string): string[] | undefined {
   const trimmed = line.trim()
   if (!trimmed.includes("|")) return undefined
-  const body = trimmed.replace(/^\|/, "").replace(/\|$/, "")
+  // GFM splits unescaped pipes even inside code spans.
+  const body = trimmed.replace(/^\|/, "")
   const cells: string[] = []
   let current = ""
-  let ticks = 0
   let escaped = false
   for (const character of body) {
     if (escaped) {
@@ -56,15 +83,12 @@ function tableCells(line: string): string[] | undefined {
     } else if (character === "\\") {
       current += character
       escaped = true
-    } else if (character === "`") {
-      current += character
-      ticks = ticks === 0 ? 1 : 0
-    } else if (character === "|" && ticks === 0) {
+    } else if (character === "|") {
       cells.push(current)
       current = ""
     } else current += character
   }
-  cells.push(current)
+  if (current) cells.push(current)
   return cells
 }
 
@@ -183,12 +207,14 @@ export function parseMarkdownRegions(source: string): MarkdownRegions {
   }
 
   const codeSpans = inlineRanges(source)
+  const listIndents: number[] = []
   let inComment = false
   let quoteContinuation = false
   for (; index < lines.length; index += 1) {
     const line = (lines[index] ?? "").replace(/\r$/, "")
     const offset = offsets[index] ?? 0
-    const opening = !inComment && line.match(FENCE)
+    const content = inComment ? line : listContent(expandIndent(line), listIndents)
+    const opening = !inComment && content.match(FENCE)
     if (opening && !(opening[1]?.startsWith("`") && (opening[2] ?? "").includes("`"))) {
       quoteContinuation = false
       const marker = opening[1] ?? ""
@@ -197,9 +223,16 @@ export function parseMarkdownRegions(source: string): MarkdownRegions {
       const openingLine = index
       protectLine(index)
       let closed = false
+      const indent = listIndents.at(-1) ?? 0
       for (let next = index + 1; next < lines.length; next += 1) {
+        const nested = expandIndent((lines[next] ?? "").replace(/\r$/, ""))
+        if (nested.trim() && nested.search(/\S/) < indent) {
+          index = next - 1
+          closed = true
+          break
+        }
         protectLine(next)
-        const candidate = (lines[next] ?? "").replace(/\r$/, "").match(FENCE)
+        const candidate = nested.slice(indent).match(FENCE)
         const closingMarker = candidate?.[1]
         if (closingMarker && closingMarker[0] === marker[0] && closingMarker.length >= marker.length && !(candidate?.[2] ?? "").trim()) {
           index = next
@@ -210,13 +243,13 @@ export function parseMarkdownRegions(source: string): MarkdownRegions {
       if (!closed) { unclosedFence = { line: openingLine + 1, text: line }; break }
       continue
     }
-    if (!inComment && (QUOTE.test(line) || quoteContinuation && line.trim() && !/^ {0,3}(?:#{1,6}\s|[-+*]\s|\d+[.)]\s)/.test(line))) {
+    if (!inComment && (QUOTE.test(content) || quoteContinuation && line.trim() && !LIST_MARKER.test(line.trimStart()) && !HEADING.test(content))) {
       protectLine(index)
       quoteContinuation = true
       continue
     }
     quoteContinuation = false
-    if (!inComment && (INDENTED_CODE.test(line) || /^\s*(?:\$|%)\s+\S/.test(line) || /^(?:git|bun|node|npm|pnpm|yarn|curl|docker|kubectl)\s+\S/.test(line))) {
+    if (!inComment && (INDENTED_CODE.test(content) || /^\s*(?:\$|%)\s+\S/.test(line) || /^(?:git|bun|node|npm|pnpm|yarn|curl|docker|kubectl)\s+\S/.test(line))) {
       protectLine(index)
       continue
     }
@@ -241,17 +274,25 @@ export function parseMarkdownRegions(source: string): MarkdownRegions {
   const structuralLines = linkChars.join("").split("\n")
   for (let line = 1; line < lines.length; line += 1) {
     if (blocked[line] || blocked[line - 1] || !isDivider(structuralLines[line] ?? "")) continue
-    const header = tableCells(structuralLines[line - 1] ?? "")
+    const header = tableCells(headingLines[line - 1] ?? "")
     const divider = tableCells(structuralLines[line] ?? "")
     if (!header || header.length !== divider?.length) continue
+    const extraCells: Table["extraCells"] = []
     let end = line + 1
-    while (end < lines.length && !blocked[end] && tableCells(structuralLines[end] ?? "")) end += 1
+    while (end < lines.length && !blocked[end]) {
+      const row = headingLines[end] ?? ""
+      if (!row.trim() || HEADING.test(row) || LIST_MARKER.test(row) || THEMATIC_BREAK.test(row)) break
+      const cells = tableCells(row) ?? [row]
+      const extra = cells.slice(header.length).map((cell) => cell.trim()).filter(Boolean)
+      if (extra.length) extraCells.push({ offset: offsets[end] ?? 0, text: extra.join(" | ") })
+      end += 1
+    }
     for (let tableLine = line - 1; tableLine < end; tableLine += 1) {
       const offset = offsets[tableLine] ?? 0
       maskRange(chars, offset, lineEnd(source, offset))
       blocked[tableLine] = true
     }
-    tables.push({ line, columns: header.length, rows: end - line - 1, text: lines[line - 1] ?? "" })
+    tables.push({ line, columns: header.length, rows: end - line - 1, text: lines[line - 1] ?? "", extraCells })
     line = end - 1
   }
 

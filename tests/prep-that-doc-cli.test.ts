@@ -45,7 +45,7 @@ async function withDirectory(run: (directory: string) => Promise<void>, gitRepos
 
 function expectInvariants(output: JsonResult): void {
   expect(output.schemaVersion).toBe("1")
-  expect(output.rulesetVersion).toBe("1")
+  expect(output.rulesetVersion).toBe("2")
   expect(output.findings).toEqual(output.documents.flatMap((document) => document.findings))
   const summary: Record<Category, number> = { structural: 0, factualGap: 0, stylistic: 0 }
   for (const finding of output.findings) summary[finding.category] += 1

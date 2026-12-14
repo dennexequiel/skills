@@ -24,7 +24,7 @@ function render(): string {
     ]),
     "## Profile section candidates",
     "",
-    "These are MED contextual factual-gap candidates, not required templates or sections. Check purpose, audience, and destination; prose, alternate headings, or linked material may suffice. Generic documents have no heading-alias candidates.",
+    "These MED candidates depend on context. Prose, alternate headings, or linked material may suffice. The README profile accepts descriptive headings such as Install a skill and Using the tool. Generic documents have no heading-alias candidates.",
     "",
     "| Profile | Heading aliases |",
     "| --- | --- |",

@@ -1,5 +1,5 @@
 export const SCHEMA_VERSION = "1" as const
-export const RULESET_VERSION = "1" as const
+export const RULESET_VERSION = "2" as const
 
 export const SEVERITIES = ["HIGH", "MED", "LOW"] as const
 export type Severity = (typeof SEVERITIES)[number]
