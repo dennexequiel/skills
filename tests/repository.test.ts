@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test"
 import { execFileSync } from "node:child_process"
-import { lstat, readdir, readFile } from "node:fs/promises"
+import { lstat, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import catalog from "../catalog.json"
 import deprecatedCatalog from "../docs/deprecated-skills.json"
@@ -34,6 +35,33 @@ async function readManifest(path: string): Promise<Record<string, unknown>> {
   const source = await readFile(resolve(ROOT, path), "utf8")
   const manifest: unknown = JSON.parse(source)
   return requireObject(manifest, path)
+}
+
+async function publishedRootEntries(root: string): Promise<string[]> {
+  const entries = await readdir(root)
+  // Release archives have no Git index. In a checkout, inspect only tracked files.
+  if (!entries.includes(".git")) return entries
+  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
+  return [...new Set(tracked.split("\0").filter(Boolean).map(path => path.replace(/\/.*/, "")))]
+}
+
+function skillWords(text: string): string {
+  return ` ${text.toLowerCase().replace(/[^\p{L}\p{N}-]+/gu, " ").trim()} `
+}
+
+async function rootMentions(root: string, names: string[]): Promise<string[]> {
+  const entries = await publishedRootEntries(root)
+  const terms = [...new Set(names.map(skillWords))]
+  const matches = await Promise.all(entries.map(async entry => {
+    const path = resolve(root, entry)
+    const text = (await lstat(path)).isFile() ? await readFile(path, "utf8") : ""
+    const filename = skillWords(entry)
+    const parts = filename.replaceAll("-", " ")
+    const content = skillWords(text)
+    return terms.filter(term => filename.includes(term) || parts.includes(term) || content.includes(term))
+      .map(term => `${entry} mentions ${term.trim()}`)
+  }))
+  return matches.flat()
 }
 
 describe("Repository invariants", () => {
@@ -106,19 +134,24 @@ describe("Repository invariants", () => {
     for (const name of deprecated) expect(migration).toContain(`<code>--skill ${name}</code>`)
   })
 
-  test("keeps deprecated skill names out of tracked root entries and top-level text", async () => {
-    const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8" })
-    const entries = new Set(tracked.split("\0").filter(Boolean).map(path => path.replace(/\/.*/, "")))
-    const words = (text: string) => ` ${text.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim()} `
+  test("keeps deprecated skill names out of published root entries and top-level text", async () => {
     const deprecated = (await loadSkills()).filter(skill => skill.status === "deprecated")
-    const names = new Set(deprecated.flatMap(skill => [words(skill.name), words(skill.displayName)]))
-    await Promise.all([...entries].map(async entry => {
-      const path = resolve(ROOT, entry)
-      const text = (await lstat(path)).isFile() ? await readFile(path, "utf8") : ""
-      for (const name of names) {
-        const found = words(entry).includes(name) || words(text).includes(name)
-        expect(found, `${entry} mentions deprecated skill ${name.trim()}`).toBe(false)
-      }
-    }))
+    const names = deprecated.flatMap(skill => [skill.name, skill.displayName])
+    expect(await rootMentions(ROOT, names)).toEqual([])
+  })
+
+  test("checks source archives without treating a longer skill name as a deprecated command", async () => {
+    const root = await mkdtemp(resolve(tmpdir(), "catalog-archive-"))
+    try {
+      const readme = resolve(root, "README.md")
+      await writeFile(readme, "Install with --skill sample-plus.")
+      expect(await rootMentions(root, ["sample"])).toEqual([])
+      await writeFile(readme, "Run /sample or install with --skill sample.")
+      expect(await rootMentions(root, ["sample"])).toEqual(["README.md mentions sample"])
+      await writeFile(resolve(root, "sample-report.md"), "")
+      expect(await rootMentions(root, ["sample"])).toContain("sample-report.md mentions sample")
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 })

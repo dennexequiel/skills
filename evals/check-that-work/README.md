@@ -61,3 +61,14 @@ The follow-up uses Claude Code 2.1.332, `claude-opus-5-5`, medium effort, restri
 | Same plugin with an explicit invocation request | The tool trace confirmed invocation. Claude marked the lighting result unverified, withheld signoff and requested a passing inspection record. |
 
 An available command does not guarantee automatic selection. These runs cover the prompts above and do not measure discovery in an unrestricted session.
+
+### Mission status and handoff routing
+
+On December 15, 2026, Claude Code 2.1.332 loaded the collection plugin in separate restricted sessions with `claude-opus-5-5`, medium effort and only the Skill tool. The Check That Work `SKILL.md` SHA-256 is `8f7752e45aed9da8c628309cc57af01246988fc68b13baa57e7baadf3b017bcd`.
+
+| Prompt | Observed invocation and result |
+| --- | --- |
+| "What is the current status of my paused Ace mission?" | Ace reported that it lacked the mission record. It did not resume the mission. |
+| Venue handoff from [Missing confirmation](#missing-confirmation) | Check That Work withheld signoff and asked for the missing inspection result. |
+
+The tool traces establish selection on these two prompts. Neither session had access to saved mission state.
