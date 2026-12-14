@@ -26,6 +26,19 @@
       "path": "skills/prep-that-doc"
     },
     {
+      "name": "prep-that-flow",
+      "displayName": "Prep That Flow",
+      "description": "Design, review, prototype or improve a user task across interface states on mobile, web, desktop or tablet. Use for confusing steps, first use, frequent actions, navigation, interrupted work and recovery, including turning visual references into connected interactions. Exclude isolated styling, animation tuning, rendered videos and backend workflows without a user interface.",
+      "summary": "Design and verify how people start, repeat, interrupt and resume tasks across screens and devices.",
+      "status": "experimental",
+      "areas": [
+        "interface",
+        "interaction-design",
+        "usability"
+      ],
+      "path": "skills/prep-that-flow"
+    },
+    {
       "name": "prep-that-slide",
       "displayName": "Prep That Slide",
       "description": "Create or refine PDF presentations, editable PowerPoint (PPTX), HTML talks, and Google Slides through an authorized integration with slide-editing tools. Use for slide narrative, adaptable presets, evidence layouts, typography and export quality. Use available authoring and rendering tools; the skill does not bundle an export engine or Google connection. Do not use for ordinary prose editing, website implementation, or PDF form filling and extraction.",

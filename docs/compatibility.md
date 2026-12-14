@@ -26,6 +26,10 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 | [Prep That Doc](../skills/prep-that-doc/) | Codex CLI | Yes | Not yet | No | `$prep-that-doc` or `/skills` |
 | [Prep That Doc](../skills/prep-that-doc/) | Pi | Yes | Not yet | No | `/skill:prep-that-doc` |
 | [Prep That Doc](../skills/prep-that-doc/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery after `agy plugin install` |
+| [Prep That Flow](../skills/prep-that-flow/) | Codex CLI | Unverified | Not yet | No | `$prep-that-flow` (unverified) |
+| [Prep That Flow](../skills/prep-that-flow/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
+| [Prep That Flow](../skills/prep-that-flow/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
+| [Prep That Flow](../skills/prep-that-flow/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
 | [Prep That Slide](../skills/prep-that-slide/) | Codex CLI | Unverified | Not yet | No | Native skill discovery (unverified) |
 | [Prep That Slide](../skills/prep-that-slide/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
 | [Prep That Slide](../skills/prep-that-slide/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
