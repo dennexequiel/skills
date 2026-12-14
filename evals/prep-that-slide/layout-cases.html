@@ -3,6 +3,8 @@
 <meta charset="utf-8">
 <title>Presentation layout checker fixtures</title>
 <style>
+@font-face { font-family: Unused; src: url("data:font/woff2;base64,AA=="); }
+@font-face { font-family: Broken; src: url("data:font/woff2;base64,AA=="); }
 body { margin: 0; font: 20px/1.5 Arial, sans-serif; }
 * { box-sizing: border-box; }
 [data-slide] { width: 800px; height: 450px; padding: 32px; margin-bottom: 20px; position: relative; overflow: hidden; }
@@ -12,8 +14,26 @@ h1 { font-size: 32px; }
 #clipped { height: 18px; overflow: hidden; margin-top: 20px; }
 #outside { position: absolute; left: 780px; width: 120px; top: 100px; }
 #hidden { display: none; }
+.overlap { position: absolute; left: 40px; top: 240px; background: white; }
 </style>
-<section data-slide id="healthy"><h1>A readable page</h1><ul><li>A longer bullet wraps with a hanging indent while staying within the page's usable width.</li></ul><div class="crop" data-intentional-crop><svg viewBox="0 0 240 100" aria-hidden="true"><rect width="240" height="100" fill="#12685e"/></svg></div></section>
-<section data-slide id="unhealthy"><h1>Deliberate layout defects</h1><div id="clipped">This paragraph is intentionally clipped by its own container.</div><div id="outside">Outside label</div><img src="data:image/png;base64,invalid" alt="Deliberately broken image"></section>
+<section data-slide id="healthy">
+  <h1>A readable page</h1>
+  <ul><li>A longer bullet wraps with a hanging indent while staying within the page's usable width.</li></ul>
+  <div class="crop" data-intentional-crop><svg viewBox="0 0 240 100" aria-hidden="true"><rect width="240" height="100" fill="#12685e"/></svg></div>
+  <div data-screen-only hidden><img src="data:," alt="Screen control">Next page</div>
+</section>
+<section data-slide id="unhealthy">
+  <h1>Deliberate layout defects</h1>
+  <div id="clipped">This paragraph is intentionally clipped by its own container.</div>
+  <div id="outside">Outside label</div>
+  <img src="data:image/png;base64,invalid" alt="Deliberately broken image">
+  <div style="opacity:0"><span id="qualification">Only for the pilot</span></div>
+  <p id="condition" style="clip-path:inset(0 90% 0 0)">Release approved only after review</p>
+  <p class="overlap" id="first">Ship Friday</p>
+  <p class="overlap" id="second">Delay a week</p>
+  <div style="background:white"><span id="invisible" style="color:white">Review before release</span></div>
+  <div id="missing-font" style="font-family:Broken,sans-serif">Missing primary typeface</div>
+</section>
 <section data-slide id="hidden"><h1>Hidden page</h1></section>
+<div style="opacity:0"><section data-slide id="transparent"><h1>Budget decision</h1></section></div>
 </html>

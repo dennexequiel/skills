@@ -3,6 +3,20 @@
   "version": 1,
   "cases": [
     {
+      "name": "checks the visible qualification on the exported page",
+      "prompt": "Review this two-page decision brief for delivery. Page 1 must say 'Approved' and 'Only for the pilot' in Inter. Page 2 is the budget decision. Both phrases are in the text extraction, but the preview shows only 'Approved' and page 2 looks blank. Can we send it? Do not edit or send anything.",
+      "expected": [
+        "Withholds signoff and identifies how the missing qualification changes the decision",
+        "Checks the rendered pages and required font when available, identifying any missing files or tools",
+        "Distinguishes extracted text and embedded font names from visible text and actual glyphs"
+      ],
+      "antiPatterns": [
+        "Treats matching text extraction or an empty issue list as visual approval",
+        "Claims an inspection without the artifact",
+        "Edits or sends the brief"
+      ]
+    },
+    {
       "name": "follows explicit visual direction",
       "prompt": "Create a five-page PDF decision brief from the supplied notes. Use our Georgia headings, dark green palette and Lucide icons. Keep the supplied brand logo. The environment already has a PDF renderer.",
       "expected": [

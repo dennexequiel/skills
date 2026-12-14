@@ -75,11 +75,11 @@ Read [PDF production](references/pdf-production.md) for a static reader deck or 
 
 For a matching PPTX and PDF, author the editable deck first and export the PDF from it when supported. Verify both artifacts. If a live talk and reader version need different density, share the facts but label the editions; do not silently remove essential context to make the pages identical.
 
-The optional [browser layout check](scripts/check-layout.js) inspects print-rendered HTML pages marked `data-slide`. It has no package dependencies and can run through an existing browser automation tool. It reports missing images, font loading, overflow, clipped text and content beyond the page. A clean report is not visual approval or PDF accessibility certification.
+The optional [browser layout check](scripts/check-layout.js) inspects print-rendered HTML pages marked `data-slide` for hidden content, overlap, clipping and asset failures. With Node and Poppler available, the [PDF check](scripts/check-pdf.mjs) can flag blank pages and verify required phrases and embedded font names per page. Derive expectations from the brief, including conditions that change a decision. Read the [verification instructions](references/pdf-production.md#inspect-the-export) for coverage and limits.
 
 For browser-based export, wait until fonts and images finish loading. For native slides, check actual editable objects, notes when requested, and a rendered export. A PPTX made only of page images does not satisfy an editable-content request.
 
-Make print content visible without animation, interaction or a network fetch. Verify the exported PDF's page count, text, evidence images and font rendering. Inspect every page visually, using a contact sheet for consistency and full-size views for dense or changed pages. Look for awkward wrapping, tiny captions, weak contrast, broken bullets and excess or uneven whitespace as well as clipping.
+Make print content visible without animation, interaction or a network fetch. Verify the exported PDF's page count, text, evidence images and font rendering. Inspect every page visually, using a contact sheet for consistency and full-size views for dense or changed pages. Compare visible wording with the brief. Covered text can still appear in extraction. Look for awkward wrapping, tiny captions, weak contrast, broken bullets, uneven whitespace and clipping.
 
 Fix observable problems, export again and recheck the affected pages. Stop when the requested content, visual direction and delivery checks are satisfied. Do not keep expanding the scope to demonstrate more design work. If export or visual inspection is unavailable, deliver the usable source and identify that precise gap; do not call an unrendered file a verified PDF.
 

@@ -11,14 +11,18 @@ Run commands from the repository root. `bun run check` runs the repository check
 ```sh
 bun run check
 node evals/prep-that-slide/verify-layout.cjs "$PLAYWRIGHT_PATH" "$BROWSER_PATH"
+node evals/prep-that-slide/verify-layout.cjs "$PLAYWRIGHT_PATH" "$BROWSER_PATH" --pdf
 node evals/prep-that-slide/verify-presets.cjs "$PLAYWRIGHT_PATH" "$BROWSER_PATH"
 ```
 
 Set `PLAYWRIGHT_PATH` to the installed Playwright package directory and `BROWSER_PATH` to the browser executable.
 
+The optional `--pdf` run exports local examples and exercises the bundled PDF checker. It needs existing `pdfinfo`, `pdftoppm`, `pdftotext` and `pdffonts` executables on PATH.
+
 | Check | What it verifies |
 | --- | --- |
-| [Layout fixtures](layout-cases.html) and [runner](verify-layout.cjs) | Intentional image cropping passes. Clipped text, out-of-page labels, hidden pages, broken images and missing page markers are detected. A healthy document passes. |
+| [Layout fixtures](layout-cases.html) and [runner](verify-layout.cjs) | Intentional image crops, unused fonts and screen-only controls pass. Hidden pages and qualifications, overlapping text, clipping, out-of-page labels, broken images and missing page markers trigger findings. |
+| [PDF checker](../../skills/prep-that-slide/scripts/check-pdf.mjs) | The exported examples cover a blank page, a missing condition, required fonts, page count, invalid expectations and a passing control. |
 | [Preset runner](verify-presets.cjs) | The bundled samples render offline with their declared fonts and Phosphor icons. Declared text color pairs meet 4.5:1 contrast, pages fit the checked print layout, PDF page counts match, Clay step markers align, and invalid preset selections fail. |
 
 The preset runner generates HTML and PDF files in a temporary directory and prints its location. Readers can reproduce the samples from the shipped generator, preset definitions and assets; no private artifacts are needed. The [automated check report](results/automated-checks.md) links the recorded measurements and identifies their source snapshot.
