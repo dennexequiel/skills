@@ -1,7 +1,10 @@
 import { describe, expect, test } from "bun:test"
-import { readdir, readFile } from "node:fs/promises"
+import { execFileSync } from "node:child_process"
+import { lstat, mkdtemp, readdir, readFile, rm, writeFile } from "node:fs/promises"
+import { tmpdir } from "node:os"
 import { resolve } from "node:path"
 import catalog from "../catalog.json"
+import deprecatedCatalog from "../docs/deprecated-skills.json"
 import { loadSkills } from "../scripts/skill-data"
 
 const ROOT = resolve(import.meta.dir, "..")
@@ -32,6 +35,33 @@ async function readManifest(path: string): Promise<Record<string, unknown>> {
   const source = await readFile(resolve(ROOT, path), "utf8")
   const manifest: unknown = JSON.parse(source)
   return requireObject(manifest, path)
+}
+
+async function publishedRootEntries(root: string): Promise<string[]> {
+  const entries = await readdir(root)
+  // Release archives have no Git index. In a checkout, inspect only tracked files.
+  if (!entries.includes(".git")) return entries
+  const tracked = execFileSync("git", ["ls-files", "-z"], { cwd: root, encoding: "utf8" })
+  return [...new Set(tracked.split("\0").filter(Boolean).map(path => path.replace(/\/.*/, "")))]
+}
+
+function skillWords(text: string): string {
+  return ` ${text.toLowerCase().replace(/[^\p{L}\p{N}-]+/gu, " ").trim()} `
+}
+
+async function rootMentions(root: string, names: string[]): Promise<string[]> {
+  const entries = await publishedRootEntries(root)
+  const terms = [...new Set(names.map(skillWords))]
+  const matches = await Promise.all(entries.map(async entry => {
+    const path = resolve(root, entry)
+    const text = (await lstat(path)).isFile() ? await readFile(path, "utf8") : ""
+    const filename = skillWords(entry)
+    const parts = filename.replaceAll("-", " ")
+    const content = skillWords(text)
+    return terms.filter(term => filename.includes(term) || parts.includes(term) || content.includes(term))
+      .map(term => `${entry} mentions ${term.trim()}`)
+  }))
+  return matches.flat()
 }
 
 describe("Repository invariants", () => {
@@ -79,19 +109,49 @@ describe("Repository invariants", () => {
     }
   })
 
-  test("lists active skills first and keeps deprecated installation links in a collapsed section", async () => {
-    const [skills, readme] = await Promise.all([loadSkills(), readFile(resolve(ROOT, "README.md"), "utf8")])
+  test("keeps discovery separate from migration guidance while the plugin ships both groups", async () => {
+    const [skills, readme, guide, plugin] = await Promise.all([
+      loadSkills(),
+      readFile(resolve(ROOT, "README.md"), "utf8"),
+      readFile(resolve(ROOT, "docs/deprecated-skills.md"), "utf8"),
+      readManifest(PLUGIN_MANIFEST),
+    ])
     const active = skills.filter(skill => skill.status !== "deprecated").map(skill => skill.name)
     const deprecated = skills.filter(skill => skill.status === "deprecated").map(skill => skill.name)
-    expect(catalog.skills.map(skill => skill.name)).toEqual([...active, ...deprecated])
+    expect(catalog.skills.map(skill => skill.name)).toEqual(active)
+    expect(deprecatedCatalog.skills.map(skill => skill.name)).toEqual(deprecated)
+    expect(deprecatedCatalog.schemaVersion).toBe(catalog.schemaVersion)
+    expect(plugin.skills).toEqual(expect.arrayContaining(skills.map(skill => `./skills/${skill.name}`)))
+    expect(plugin.skills).toHaveLength(skills.length)
 
     const section = readme.match(/<!-- catalog:start -->([\s\S]*?)<!-- catalog:end -->/)?.[1] ?? ""
     const html = Bun.markdown.html(section, { tables: true })
-    const links = (markup: string) => [...markup.matchAll(/href="skills\/([^/]+)\/"/g)].map(match => match[1])
-    const table = html.match(/<table>[\s\S]*?<\/table>/)?.[0] ?? ""
-    const collapsed = html.match(/<details>[\s\S]*?<\/details>/)?.[0] ?? ""
-    expect(links(table)).toEqual(active)
-    expect(links(collapsed)).toEqual(deprecated)
-    expect(Boolean(collapsed)).toBe(deprecated.length > 0)
+    const migration = Bun.markdown.html(guide, { tables: true })
+    const rows = (markup: string) => [...markup.matchAll(/<td><a href="(?:\.\.\/)?skills\/([^/]+)\/"/g)].map(match => match[1])
+    expect(rows(html)).toEqual(active)
+    expect(rows(migration)).toEqual(deprecated)
+    expect(html.match(/href="docs\/deprecated-skills\.md"/g) ?? []).toHaveLength(deprecated.length ? 1 : 0)
+    for (const name of deprecated) expect(migration).toContain(`<code>--skill ${name}</code>`)
+  })
+
+  test("keeps deprecated skill names out of published root entries and top-level text", async () => {
+    const deprecated = (await loadSkills()).filter(skill => skill.status === "deprecated")
+    const names = deprecated.flatMap(skill => [skill.name, skill.displayName])
+    expect(await rootMentions(ROOT, names)).toEqual([])
+  })
+
+  test("checks source archives without treating a longer skill name as a deprecated command", async () => {
+    const root = await mkdtemp(resolve(tmpdir(), "catalog-archive-"))
+    try {
+      const readme = resolve(root, "README.md")
+      await writeFile(readme, "Install with --skill sample-plus.")
+      expect(await rootMentions(root, ["sample"])).toEqual([])
+      await writeFile(readme, "Run /sample or install with --skill sample.")
+      expect(await rootMentions(root, ["sample"])).toEqual(["README.md mentions sample"])
+      await writeFile(resolve(root, "sample-report.md"), "")
+      expect(await rootMentions(root, ["sample"])).toContain("sample-report.md mentions sample")
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 })

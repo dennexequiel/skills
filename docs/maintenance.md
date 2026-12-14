@@ -18,7 +18,13 @@ Use one status:
 
 Keep the installation path and command name intact when deprecating a skill. Use its summary to tell existing users what still works and where to start new work.
 
-The README lists stable and experimental skills together, then groups deprecated skills in a collapsed section. The JSON catalog keeps all entries, with deprecated skills last. Both groups sort alphabetically by skill name.
+The [README](../README.md#skills) and [discovery catalog](../catalog.json) list stable and experimental skills. The README links to [deprecated skills](deprecated-skills.md) when any exist. Keep individual deprecated skill names, commands and paths out of root files, including the descriptions of active skills.
+
+The [deprecated catalog](deprecated-skills.json) uses the same JSON schema and repository-relative paths as the discovery catalog. Tools that need the full inventory can combine the two `skills` arrays from the same release. The plugin and runtime adapters retain the paths needed for existing installations. Installers that scan skill directories can still list deprecated skills.
+
+Keep evaluations, tests and scripts at their usual paths while the skill ships. When the catalog's coverage changes, include both catalog links in the release notes.
+
+Before retiring an install path, document and verify how users can finish or migrate saved work. Announce the breaking change and identify the last compatible release tag. Check for shared fixtures before retiring the skill's commands, plugin entries, adapters and tests together.
 
 ## Versioning
 
@@ -28,7 +34,7 @@ Do not add per-skill versions unless consumers can independently pin and update 
 
 ## Generated Files
 
-`catalog.json` and the README skill table are generated from `SKILL.md` frontmatter:
+Generate the README skill table, both JSON catalogs and the migration page from `SKILL.md` frontmatter.
 
 ```sh
 bun run generate:catalog

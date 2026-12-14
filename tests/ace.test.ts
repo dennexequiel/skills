@@ -2,7 +2,7 @@ import { describe, expect, test } from "bun:test"
 import { mkdtemp, readFile, rm } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
-import catalog from "../catalog.json"
+import deprecatedCatalog from "../docs/deprecated-skills.json"
 import { requireReleaseVersion } from "../scripts/release-version"
 
 const root = resolve(import.meta.dir, "..")
@@ -27,7 +27,7 @@ const plugin = await readFile(
   resolve(root, "adapters/opencode/plugin/ace.ts"),
   "utf8",
 )
-const aceCatalogEntry = catalog.skills.find(({ name }) => name === "ace")
+const aceCatalogEntry = deprecatedCatalog.skills.find(({ name }) => name === "ace")
 const compatibility = await readFile(
   resolve(root, "docs/compatibility.md"),
   "utf8",

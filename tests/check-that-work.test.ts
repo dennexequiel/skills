@@ -3,6 +3,7 @@ import { copyFile, mkdtemp, readFile, readdir, rm, writeFile } from "node:fs/pro
 import { tmpdir } from "node:os"
 import { delimiter, join } from "node:path"
 import catalog from "../catalog.json"
+import deprecatedCatalog from "../docs/deprecated-skills.json"
 import pluginManifest from "../.claude-plugin/plugin.json"
 import manifest from "../package.json"
 import { repositoryRoot } from "../scripts/skill-data"
@@ -27,8 +28,9 @@ test("the handoff exercise exposes a false pass when a filtered run skips quoted
   }
 })
 
-test("publishes the review skill alongside the opt-in compatibility skill", async () => {
-  const [review, legacy] = names.map((name) => catalog.skills.find((skill) => skill.name === name))
+test("lists the review skill for new work and preserves the compatibility installation", async () => {
+  const review = catalog.skills.find((skill) => skill.name === "check-that-work")
+  const legacy = deprecatedCatalog.skills.find((skill) => skill.name === "ace")
   expect(review).toMatchObject({
     displayName: "Check That Work",
     status: "experimental",
@@ -36,6 +38,7 @@ test("publishes the review skill alongside the opt-in compatibility skill", asyn
     areas: ["workflow", "verification"],
   })
   expect(legacy).toMatchObject({ path: "skills/ace", status: "deprecated" })
+  expect(catalog.skills.some((skill) => skill.name === "ace")).toBe(false)
   const compatibility = await readFile(join(repositoryRoot, "docs/compatibility.md"), "utf8")
   for (const name of names) {
     const skill = join(repositoryRoot, "skills", name)

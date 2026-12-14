@@ -33,7 +33,7 @@ try {
     throw new Error(`Antigravity did not report a processed skill count:\n${output}`)
   }
   if (Number(processed) !== skills.length) {
-    throw new Error(`Antigravity processed ${processed} skills; the catalog publishes ${skills.length}`)
+    throw new Error(`Antigravity processed ${processed} skills but the plugin should include ${skills.length}`)
   }
 
   console.log(`Antigravity loaded the plugin and processed ${processed} skills`)
