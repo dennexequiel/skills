@@ -4,20 +4,14 @@
     "name": "Denn Exequiel",
     "url": "https://github.com/dennexequiel"
   },
-  "description": "Agent skills that come with receipts. Evals prove what a skill does when it runs, routing fixtures prove it knows when to stay out of the way, and the build fails the moment one stops matching what it promised.",
+  "description": "Agent skills that come with receipts. Each skill includes usage guidance, evaluation scenarios and a way to verify the result.",
   "plugins": [
     {
       "name": "dennexequiel-skills",
       "source": "./",
-      "description": "Agent skills that come with receipts. Evals prove what a skill does when it runs, routing fixtures prove it knows when to stay out of the way, and the build fails the moment one stops matching what it promised.",
+      "description": "Agent skills that come with receipts. Each skill includes usage guidance, evaluation scenarios and a way to verify the result.",
       "category": "engineering",
-      "keywords": [
-        "agent-skills",
-        "documentation",
-        "markdown",
-        "workflow",
-        "autonomy"
-      ]
+      "keywords": ["agent-skills", "documentation", "markdown", "workflow", "verification"]
     }
   ]
 }

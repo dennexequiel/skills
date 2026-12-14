@@ -1,0 +1,29 @@
+{
+  "skill": "check-that-work",
+  "version": 1,
+  "positive": [
+    "Check that work against the issue. Did we miss any promised behavior?",
+    "The agent says the migration is done. Audit the handoff before I sign off.",
+    "Compare the final build with the acceptance criteria and show me any missing proof.",
+    "Which checks can I still trust after the shared formatter changed?",
+    "Use check-that-work to repair the outstanding requirements and verify the final branch.",
+    "Did the finished slide deck meet every requirement in the client brief? Just report gaps."
+  ],
+  "negative": [
+    "Review my code for readability and suggest better names.",
+    "What is the current status of my paused Ace mission?",
+    "Run the lint command and tell me its exit status.",
+    "Add one regression test for an empty array.",
+    "Help me brainstorm a release checklist for next quarter."
+  ],
+  "ambiguous": [
+    {
+      "prompt": "Does this look good?",
+      "expected": "Use the visible context to identify a deliverable and acceptance request. Otherwise handle as ordinary feedback."
+    },
+    {
+      "prompt": "Finish what the other agent started.",
+      "expected": "Recover the original task and permissions. Use Check That Work for a requested coverage audit. Leave an active Ace mission with its existing controls."
+    }
+  ]
+}

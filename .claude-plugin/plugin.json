@@ -1,7 +1,7 @@
 {
   "name": "dennexequiel-skills",
   "version": "0.6.0",
-  "description": "Agent skills that come with receipts. Evals prove what a skill does when it runs, routing fixtures prove it knows when to stay out of the way, and the build fails the moment one stops matching what it promised.",
+  "description": "Agent skills that come with receipts. Each skill includes usage guidance, evaluation scenarios and a way to verify the result.",
   "author": {
     "name": "Denn Exequiel",
     "url": "https://github.com/dennexequiel"
@@ -15,10 +15,11 @@
     "markdown",
     "technical-writing",
     "workflow",
-    "autonomy"
+    "verification"
   ],
   "skills": [
     "./skills/ace",
+    "./skills/check-that-work",
     "./skills/prep-that-doc",
     "./skills/prep-that-flow",
     "./skills/prep-that-slide"
