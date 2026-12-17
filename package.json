@@ -2,7 +2,7 @@
   "name": "dennexequiel-skills",
   "description": "A growing collection of portable skills for AI agents, with example prompts and ways to check the results.",
   "private": true,
-  "version": "0.8.0",
+  "version": "0.8.1",
   "type": "module",
   "author": "Denn Exequiel",
   "license": "MIT",
