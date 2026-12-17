@@ -4,7 +4,7 @@ description: Create or refine PDF presentations, editable PowerPoint (PPTX), HTM
 license: MIT
 metadata:
   display-name: Prep That Slide
-  summary: Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools.
+  summary: Create or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides.
   status: experimental
   areas: presentations, documents, design
 ---

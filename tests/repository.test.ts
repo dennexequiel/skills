@@ -109,6 +109,35 @@ describe("Repository invariants", () => {
     }
   })
 
+  test("the README shows the catalog before installation and the examples select active skills", async () => {
+    const [readme, guide] = await Promise.all([
+      readFile(resolve(ROOT, "README.md"), "utf8"),
+      readFile(resolve(ROOT, "docs/installation.md"), "utf8"),
+    ])
+    const catalogEnd = readme.indexOf("<!-- catalog:end -->")
+    expect(catalogEnd).toBeGreaterThan(-1)
+    expect(readme.indexOf("\nnpx skills add dennexequiel/skills\n")).toBeGreaterThan(catalogEnd)
+    expect(readme).toContain("npx skills list")
+    expect(readme).toContain("(docs/installation.md)")
+
+    const active = catalog.skills.map(skill => skill.name)
+    for (const page of [readme, guide]) {
+      const commands = [...page.matchAll(/^(?:npx|bunx) skills add dennexequiel\/skills --skill (\S+)/gm)]
+      expect(commands.length).toBeGreaterThan(0)
+      for (const command of commands) expect(active).toContain(command[1] ?? "")
+    }
+  })
+
+  test("the plugin installation commands match the marketplace", async () => {
+    const [guide, plugin, marketplace] = await Promise.all([
+      readFile(resolve(ROOT, "docs/installation.md"), "utf8"),
+      readManifest(PLUGIN_MANIFEST),
+      readManifest(MARKETPLACE_MANIFEST),
+    ])
+    expect(guide).toContain("/plugin marketplace add dennexequiel/skills")
+    expect(guide).toContain(`/plugin install ${plugin.name}@${marketplace.name}`)
+  })
+
   test("keeps discovery separate from migration guidance while the plugin ships both groups", async () => {
     const [skills, readme, guide, plugin] = await Promise.all([
       loadSkills(),
@@ -129,6 +158,7 @@ describe("Repository invariants", () => {
     const migration = Bun.markdown.html(guide, { tables: true })
     const rows = (markup: string) => [...markup.matchAll(/<td><a href="(?:\.\.\/)?skills\/([^/]+)\/"/g)].map(match => match[1])
     expect(rows(html)).toEqual(active)
+    expect([...html.matchAll(/<td><code>([^<]+)<\/code><\/td>/g)].map(match => match[1])).toEqual(active)
     expect(rows(migration)).toEqual(deprecated)
     expect(html.match(/href="docs\/deprecated-skills\.md"/g) ?? []).toHaveLength(deprecated.length ? 1 : 0)
     for (const name of deprecated) expect(migration).toContain(`<code>--skill ${name}</code>`)

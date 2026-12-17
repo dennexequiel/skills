@@ -6,7 +6,7 @@ license: MIT
 compatibility: Works in Agent Skills-compatible coding agents. The optional detector needs Bun or Node with direct TypeScript support. Without a runtime, apply the linked rules manually and disclose that limit.
 metadata:
   display-name: Prep That Doc
-  summary: Review engineering Markdown with document-aware rules, protected content, and evidence before edits.
+  summary: Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links.
   status: stable
   areas: documentation, writing
 ---

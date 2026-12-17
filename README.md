@@ -1,88 +1,70 @@
-# Agent Skills
+# Agent skills
 
 [![skills.sh](https://skills.sh/b/dennexequiel/skills)](https://skills.sh/dennexequiel/skills)
 
-Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.
-
-Install a single skill or use the whole collection as a plugin. Each skill includes examples and evaluation scenarios that cover when it should activate, when it should stay out of the way, and what to do when evidence is missing.
+A growing collection of portable skills for AI agents, with example prompts and ways to check the results.
 
 ## Skills
 
-<!-- catalog:start -->
-| Skill | Status | Areas | Purpose |
-| --- | --- | --- | --- |
-| [Check That Work](skills/check-that-work/) | experimental | workflow, verification | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. |
-| [Prep That Doc](skills/prep-that-doc/) | stable | documentation, writing | Review engineering Markdown with document-aware rules, protected content, and evidence before edits. |
-| [Prep That Flow](skills/prep-that-flow/) | experimental | interface, interaction-design, usability | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. |
-| [Prep That Slide](skills/prep-that-slide/) | experimental | presentations, documents, design | Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools. |
+You can [install a single skill](#install-a-skill) or use the [Claude Code plugin](docs/installation.md#install-the-claude-code-plugin) for the whole collection. Open a skill below for examples, requirements and limitations.
 
-[Deprecated skills and migration guidance](docs/deprecated-skills.md)
+<!-- catalog:start -->
+| Skill | What it does | Install name | Status |
+| --- | --- | --- | --- |
+| [Check That Work](skills/check-that-work/) | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. | `check-that-work` | experimental |
+| [Prep That Doc](skills/prep-that-doc/) | Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links. | `prep-that-doc` | stable |
+| [Prep That Flow](skills/prep-that-flow/) | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. | `prep-that-flow` | experimental |
+| [Prep That Slide](skills/prep-that-slide/) | Create or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides. | `prep-that-slide` | experimental |
+
+The installer also lists [deprecated skills](docs/deprecated-skills.md). Their commands still work. The guide explains what to use for new work.
 <!-- catalog:end -->
 
-## Install A Skill
+## Install a skill
 
-Choose a skill from the catalog and open its page for purpose, usage, compatibility, and exact installation guidance. The `skills` CLI can install a selected skill for its supported clients:
-
-```sh
-# Node.js
-npx skills add dennexequiel/skills --skill SKILL_NAME
-
-# Bun
-bunx skills add dennexequiel/skills --skill SKILL_NAME
-```
-
-Replace `SKILL_NAME` with a name from the catalog. Use one package runner, not both. Host invocation and optional integrations vary by skill.
-
-To install a selected skill globally for Claude Code without interactive prompts:
+From your project directory, run the [skills installer](https://github.com/vercel-labs/skills#install-a-skill) with Node.js 22.20 or later. If you use Bun, replace `npx` with `bunx` in the commands below.
 
 ```sh
-npx skills add dennexequiel/skills --skill SKILL_NAME --agent claude-code --global --yes
+npx skills add dennexequiel/skills
 ```
 
-Claude Code can also take the whole collection as a plugin, which tracks this repository instead of copying editable files into your project:
+Use the install names in the table to find the skills you want. Press Space to select each one and Enter to confirm. Choose your agent when prompted. The installer defaults to the current project.
 
-```text
-/plugin marketplace add dennexequiel/skills
-/plugin install dennexequiel-skills
-```
-
-Pick one route. Installing both leaves you with every skill twice.
-
-## Work On The Repository
-
-Clone the repository to inspect, validate, or contribute to the collection:
+To skip the skill picker, pass an install name to `--skill`. For example, this command selects Check That Work.
 
 ```sh
-git clone https://github.com/dennexequiel/skills.git
-cd skills
-bun install --frozen-lockfile
-bun run check
+npx skills add dennexequiel/skills --skill check-that-work
 ```
 
-The current skill bundles have no runtime package dependencies. Repository development uses pinned TypeScript and host API types. The full check validates TypeScript, skill metadata, bundle containment, references, routing fixtures, description collisions, generated catalog state, installer behavior, behavioral-case schemas, and the contract clauses each skill publishes. `bun run check` does not run behavioral cases against live models. Optional evaluation runners invoke the configured harness only when explicitly run.
+Run `npx skills list` to confirm the skill appears in your project. Start a new session with your agent and try an [example](#examples).
 
-## Structure
+For a global install or a specific agent, see [installation options](docs/installation.md). The [compatibility guide](docs/compatibility.md) lists supported commands and what each agent can do.
 
-```text
-skills/<name>/SKILL.md       Portable instructions and discovery metadata
-skills/<name>/references/    Detail loaded only when the task needs it
-skills/<name>/scripts/       Executables the skill ships to the user
-evals/<name>/                Behavioral scenarios and expected outcomes
-adapters/<runtime>/          Runtime-specific commands, plugins, and install notes
-scripts/                     Repository validation, local installers, and host smoke checks
-.claude-plugin/              Claude Code marketplace and plugin manifests
-```
+## Examples
 
-The skill package is the source of truth. Adapters may implement capabilities such as durable state or automatic continuation, but may not weaken the skill's behavioral, safety, or verification guarantees.
+Suppose you're adding saved drafts to a form. Pick the request that fits your task and give your agent the files or notes it needs. Each example uses one skill.
 
-Areas and lifecycle states are catalog metadata, not directories. Canonical skill paths stay flat and stable as the collection grows. See [maintenance](docs/maintenance.md) and [compatibility](docs/compatibility.md).
+### Design the flow
 
-Releases use verified repository-wide SemVer tags without publishing an npm package. See [releases](docs/releases.md).
+> Use prep-that-flow to design how someone saves a draft on their phone and comes back to it. Show what they see if the connection drops during the save.
 
-## Contribute
+### Check the implementation
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) for the skill contract, required evaluations, and validation workflow. New skills stay at `skills/<name>/` so their install paths remain stable as the catalog grows.
+> Use check-that-work to verify that a saved draft survives a page refresh on this branch. Run the relevant tests and tell me what they prove. Leave the code unchanged.
+
+If a test only checks for the "Saved" message, the review should flag the refresh as unverified. To check that the draft survived, reload the page and compare the answers with what you saved.
+
+### Review the instructions
+
+> Use prep-that-doc to review the draft recovery section of our help guide. Can a returning user find the draft and tell which changes were saved? Flag missing steps without editing the file.
+
+### Prepare a presentation
+
+> Use prep-that-slide to turn these usability test notes into three slides for the product team. Show where people lost work, how they tried to recover it and what we should test next.
+
+## Contributing
+
+[Report an issue](https://github.com/dennexequiel/skills/issues) or read the [contribution guide](CONTRIBUTING.md) to set up the repository, add a skill and run the checks.
 
 ## License
 
-This repository is licensed under the [MIT License](LICENSE). Each skill bundles a copy so standalone installations retain the applicable terms.
+The [MIT license](LICENSE) covers this repository. Each skill includes a copy.

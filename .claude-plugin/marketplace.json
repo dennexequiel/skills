@@ -4,12 +4,12 @@
     "name": "Denn Exequiel",
     "url": "https://github.com/dennexequiel"
   },
-  "description": "Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.",
+  "description": "A growing collection of portable skills for AI agents, with example prompts and ways to check the results.",
   "plugins": [
     {
       "name": "dennexequiel-skills",
       "source": "./",
-      "description": "Portable skills for coding agents. Each skill explains when to use it, what to deliver, and how to verify the result.",
+      "description": "A growing collection of portable skills for AI agents, with example prompts and ways to check the results.",
       "category": "engineering",
       "keywords": ["agent-skills", "documentation", "markdown", "workflow", "verification"]
     }
