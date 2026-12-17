@@ -888,7 +888,7 @@ describe("Ace distribution", () => {
   })
 
   test("keeps repository and skill installation guidance at the right scope", () => {
-    expect(repositoryReadme).toContain("--skill SKILL_NAME")
+    expect(repositoryReadme).not.toContain("--skill ace")
     expect(repositoryReadme).not.toContain("Install Ace")
     expect(aceReadme).toContain("--skill ace")
     expect(aceReadme).toContain("--agent claude-code --global --yes")

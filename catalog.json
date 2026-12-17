@@ -17,7 +17,7 @@
       "name": "prep-that-doc",
       "displayName": "Prep That Doc",
       "description": "Write, review, or fix engineering Markdown for useful structure, clear prose, and missing operational facts. Use for specs, READMEs, PR descriptions, architecture decisions, runbooks, cutovers, migrations, incident reports, security documents, and risk assessments. Preserve meaning and author authority. Do not use for marketing copy, fiction, or source code refactoring.",
-      "summary": "Review engineering Markdown with document-aware rules, protected content, and evidence before edits.",
+      "summary": "Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links.",
       "status": "stable",
       "areas": [
         "documentation",
@@ -42,7 +42,7 @@
       "name": "prep-that-slide",
       "displayName": "Prep That Slide",
       "description": "Create or refine PDF presentations, editable PowerPoint (PPTX), HTML talks, and Google Slides through an authorized integration with slide-editing tools. Use for slide narrative, adaptable presets, evidence layouts, typography and export quality. Use available authoring and rendering tools; the skill does not bundle an export engine or Google connection. Do not use for ordinary prose editing, website implementation, or PDF form filling and extraction.",
-      "summary": "Design PDF, PowerPoint (PPTX), HTML and connected Google Slides presentations with available authoring and export tools.",
+      "summary": "Create or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides.",
       "status": "experimental",
       "areas": [
         "presentations",

@@ -1,14 +1,46 @@
 # Contributing
 
-Contributions should keep each skill portable, self-contained, and independently installable.
+Keep each skill self-contained so people can install it on its own. To use a skill without working on the repository, see [installation options](docs/installation.md).
 
-## Public Content
+## Set up the repository
+
+Use Git and Bun. Some adapter tests use Git to identify the files they check, so run the suite in a clone.
+
+```sh
+git clone https://github.com/dennexequiel/skills.git
+cd skills
+bun install --frozen-lockfile
+bun run check
+```
+
+The repository pins TypeScript and the types for supported agent APIs. The skill bundles have no runtime package dependencies.
+
+`bun run check` validates types, skill metadata, links, bundled files, generated catalogs and installer behavior. It also checks the rules each skill defines and looks for overlapping skill descriptions.
+
+The checks validate the structure of the prompts and expected results in `evals/` without sending them to a model. Run live evaluations separately to see how an agent responds.
+
+## Where files belong
+
+| Path | Contents |
+| --- | --- |
+| `skills/<name>/SKILL.md` | When to use the skill, what it does and how to check the result. |
+| `skills/<name>/references/` | Details the agent reads as needed. |
+| `skills/<name>/scripts/` | Scripts installed with the skill. |
+| `evals/<name>/` | Example requests, expected behavior and cases where the skill should stay out of the way. |
+| `adapters/<runtime>/` | Commands, plugins and setup instructions for a specific agent. |
+| `scripts/` | Repository checks, installers and checks that run in a host agent. |
+| `tests/` | Tests for skill behavior, installation and repository conventions. |
+| `.claude-plugin/` | Claude Code plugin and marketplace manifests. |
+
+An adapter can save state or resume work automatically. It must preserve the skill's safety rules, required checks and limits on what the agent can do.
+
+## Public content
 
 Publish maintained instructions, reproducible evaluation evidence and reviewed examples. Keep client material, raw conversations, research scratchpads, temporary outputs and machine-specific paths in the ignored `.local/` directory unless their publication is explicitly authorized and their content is reviewed.
 
-Before a commit or push, inspect the files being published, including image content and metadata. Public results need reviewable artifacts or reproducible source; private artifact paths are not evidence readers can inspect. Preview images should use fictional or approved content. Preserve required third-party licenses and attribution.
+Before a commit or push, inspect the files being published, including image content and metadata. For public results, include artifacts readers can inspect or source files they can run. Keep private paths out of the evidence. Preview images should use fictional or approved content. Preserve required third-party licenses and attribution.
 
-## Add Or Change A Skill
+## Add or change a skill
 
 1. Keep the canonical path at `skills/<name>/SKILL.md`.
 2. Include Agent Skills fields `name` and `description`, set `license: MIT`, and add repository catalog metadata for `display-name`, `summary`, `status`, and `areas`.
@@ -24,10 +56,10 @@ Before a commit or push, inspect the files being published, including image cont
 12. Confirm the installer discovers the skill with `npx skills add . --list`, and the frontmatter with `npx skills-ref validate ./skills/<name>`. Repository checks validate this project's schema, not the installer's or the specification's.
 13. Run the smoke command for any host whose row claims one, currently `bun run smoke:opencode`, `bun run smoke:agy`, and `bun run smoke:claude-code`. They need that host installed, so `bun run check` cannot run them.
 
-Install the pinned development toolchain with `bun install --frozen-lockfile`. Portable skill bundles should not gain runtime package dependencies without a concrete need. Adapter dependencies and installation logic must remain isolated from portable skill bundles.
+Keep adapter dependencies and installation logic outside the skill bundle. Before adding dependencies, host adapters, generated copies of instructions or release tooling, explain the maintenance problem they solve.
 
-Do not add dependencies, host adapters, generated instruction copies, or release tooling without demonstrating the maintenance problem they solve.
+## Open a pull request
 
 Use Conventional Commit prefixes such as `feat:`, `fix:`, `docs:`, `chore:`, `refactor:`, `test:`, and `perf:`. Keep each commit focused on one concern. Use the same form for pull request titles: `<type>(<optional-kebab-scope>): <imperative lower-case subject>`. Pull request titles have a 72-character limit, no consecutive spaces, and no trailing punctuation.
 
-See [compatibility](docs/compatibility.md), [maintenance](docs/maintenance.md), and [releases](docs/releases.md) for support and versioning policy.
+The [maintenance guide](docs/maintenance.md) explains how to keep install paths stable across releases. We use one [release tag](docs/releases.md) for the repository and do not publish an npm package.
