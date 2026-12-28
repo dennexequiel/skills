@@ -1,0 +1,101 @@
+/* Custom colors retain the preset's light or dark surface. Reserve the seed itself for decoration. */
+[data-palette] [data-preset] {
+  --accent: var(--brand-ink) !important;
+  --tint: color-mix(in srgb, var(--brand) 6%, white) !important;
+  --brand-pale: color-mix(in srgb, var(--brand) 14%, white);
+  --brand-mid: color-mix(in srgb, var(--brand) 65%, white);
+  --highlight: color-mix(in srgb, var(--brand) 32%, white) !important;
+  --coral: color-mix(in srgb, var(--brand) 20%, white) !important;
+  --cobalt: var(--accent) !important;
+  --inverseAccent: color-mix(in srgb, var(--brand) 32%, white) !important;
+}
+[data-palette] :is([data-preset="bold-story"],[data-preset="brutalist-cyberpunk"],[data-preset="keynote"]) {
+  --accent: color-mix(in srgb, var(--brand) 34%, white) !important;
+  --tint: color-mix(in srgb, var(--brand) 7%, #16181c) !important;
+  --cyan: var(--accent) !important;
+}
+[data-palette] [data-preset="signal"], [data-palette] [data-preset="orange-white"] { --highlight: var(--accent) !important; }
+[data-palette] [data-preset="signal"] .signal-response-arrow { color: var(--inverseAccent); }
+[data-palette] [data-preset="warm-workshop"] .cover-copy h1 { color: var(--accent); }
+[data-palette] :is([data-preset="monochrome-grid"],[data-preset="navy-orange"]) { --ink: var(--accent) !important; }
+[data-palette] [data-preset="mono-brief"] .approval { border-color: var(--accent); }
+
+/* Shared compositions reflow into a single column on tall canvases. */
+[data-preset][data-adapted][data-example] {
+  padding: 0; background: var(--surface); color: var(--ink); text-align: left;
+  --sample-title: 56px; --sample-copy: 26px; --sample-label: 20px;
+}
+[data-preset][data-adapted] .sample {
+  display: flex; flex-direction: column; justify-content: space-between; gap: 22px;
+  height: 100%; width: 100%; padding: 52px 64px; font: 400 var(--sample-copy)/1.35 var(--font-body);
+}
+.sample-series { font-size: var(--sample-label); color: var(--muted); }
+.sample-series span { color: var(--accent); font-weight: 600; }
+[data-preset][data-adapted] .sample h1 {
+  font: var(--heading-weight) var(--sample-title)/1.08 var(--font-heading);
+  letter-spacing: -.033em; color: var(--ink); margin: 0; max-width: none; text-transform: none;
+}
+[data-preset][data-adapted] .sample .sample-note { color: var(--ink); border-top: 2px solid var(--border); padding-top: 20px; }
+[data-preset][data-adapted] .sample .reading-note { font-size: 20px; color: var(--muted); }
+[data-preset][data-adapted] .sample .sequence { display: flex; gap: 36px; }
+.sample .sequence li { flex: 1; min-width: 0; }
+.sample .sequence span { display: block; font-size: var(--sample-label); color: var(--accent); }
+.sample .sequence strong { display: block; margin-block: 14px 8px; font-size: 1.16em; }
+.sample .sample-path li { border-top: 3px solid var(--accent); padding-top: 20px; position: relative; }
+.sample .sample-path li:not(:last-child)::after {
+  content: ""; position: absolute; right: 0; top: -8px; width: 10px; height: 10px;
+  border: solid var(--accent); border-width: 3px 3px 0 0; transform: rotate(45deg);
+}
+.sample .comparison li:last-child { background: var(--tint); }
+.sample .comparison li { padding: 32px; border: 2px solid var(--border); }
+[data-preset][data-adapted] .sample table { font: inherit; font-variant-numeric: tabular-nums; }
+.sample table caption { text-align: left; color: var(--muted); margin-bottom: 14px; font-size: var(--sample-label); }
+[data-preset][data-adapted] .sample :is(th,td) { padding: 14px; border-bottom: 1px solid var(--border); }
+[data-preset][data-adapted] .sample :is(th,td):not(:first-child) { text-align: right; }
+[data-preset][data-adapted] .sample th { background: var(--tint); color: var(--ink); }
+.sample blockquote { margin: 0; color: var(--accent); font: var(--heading-weight) 1.48em/1.24 var(--font-heading); }
+[data-adapted] .sample .result strong {
+  display: block; color: var(--accent); font: var(--heading-weight) 2.9em/1.15 var(--font-heading);
+  letter-spacing: -.04em; margin-bottom: 18px;
+}
+[data-preset][data-adapted="cover"] .sample h1 { font-size: 84px; max-width: 14ch; }
+[data-preset][data-adapted] .sample:has(.sample-art) { padding-right: 48%; }
+.sample-art {
+  position: absolute; inset: 0 0 0 56%; display: grid; place-items: center;
+  background: var(--tint); color: var(--accent);
+}
+.sample-art svg { width: 80%; height: auto; }
+.sample-art[data-art="photo"] { background: var(--studio-image) center / cover; }
+:is([data-preset="keynote"],[data-preset="bold-story"],[data-preset="brutalist-cyberpunk"]) .sample-art[data-art="photo"] {
+  background-image: var(--keynote-image); background-position-x: 70%;
+}
+[data-density="live"] [data-preset][data-adapted][data-example] { --sample-copy: 30px; --sample-title: 66px; }
+[data-density="read"] [data-preset][data-adapted][data-example] { --sample-copy: 24px; --sample-title: 48px; }
+[data-density="read"] [data-adapted] .sample { gap: 14px; }
+[data-format="standard"] [data-preset][data-adapted] .sample { padding-block: 82px; }
+:is([data-format="portrait"],[data-format="document"]) [data-preset][data-adapted][data-example] {
+  --sample-copy: 26px; --sample-title: 54px;
+}
+:is([data-format="portrait"],[data-format="document"]) [data-preset][data-adapted] .sample {
+  padding: 50px; gap: 24px;
+}
+:is([data-format="portrait"],[data-format="document"]) .sample .sequence { flex-direction: column; gap: 24px; }
+:is([data-format="portrait"],[data-format="document"]) .sample-art { position: static; order: 1; height: 42%; }
+:is([data-format="portrait"],[data-format="document"]) .sample-art svg { height: 260px; width: 100%; }
+:is([data-format="portrait"],[data-format="document"]) .sample-art[data-art="photo"] { background-position-y: 59%; }
+[data-format="document"] [data-adapted] .sample-art { max-height: 370px; }
+[data-format="document"] [data-preset][data-adapted] .sample h1 { font-size: 50px; }
+[data-format="document"] [data-preset][data-adapted="cover"] .sample h1 { font-size: 76px; }
+
+
+
+
+:is([data-format="portrait"],[data-format="document"]) .sample .sample-path li {
+  padding: 0 0 0 24px; border-top: 0; border-left: 3px solid var(--accent);
+}
+:is([data-format="portrait"],[data-format="document"]) .sample .sample-path li:not(:last-child)::after {
+  left: -8px; top: auto; bottom: 0; transform: rotate(135deg);
+}
+
+[data-visuals="type"] .sample .sample-path li { border: 0; }
+[data-visuals="type"] .sample .sample-path li::after { display: none; }

@@ -24,7 +24,9 @@ jobs:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: bun scripts/check-pr-title.ts "$PR_TITLE"
       - run: bun install --frozen-lockfile
+      - run: bun audit
       - run: bun run check
+      - run: node scripts/check-deck-preview.mjs
 
   prepdoc-node:
     runs-on: ubuntu-latest

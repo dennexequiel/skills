@@ -20,11 +20,11 @@ Keep the installation path and command name intact when deprecating a skill. Use
 
 The [README](../README.md#skills) and [discovery catalog](../catalog.json) list stable and experimental skills. The README links to [deprecated skills](deprecated-skills.md) when any exist. Keep individual deprecated skill names, commands and paths out of root files, including the descriptions of active skills.
 
-The [deprecated catalog](deprecated-skills.json) uses the same JSON schema and repository-relative paths as the discovery catalog. Tools that need the full inventory can combine the two `skills` arrays from the same release. The plugin and runtime adapters retain the paths needed for existing installations. Installers that scan skill directories can still list deprecated skills.
+The [deprecated catalog](deprecated-skills.json) uses the same JSON schema and repository-relative paths as the discovery catalog. Tools that need the full inventory can combine the two `skills` arrays from the same release. Skill discovery, command support and automatic execution are distinct capabilities. Document each separately in the [compatibility guide](compatibility.md). Installers that scan skill directories can still list deprecated skills.
 
 Keep evaluations, tests and scripts at their usual paths while the skill ships. When the catalog's coverage changes, include both catalog links in the release notes.
 
-Before retiring an install path, document and verify how users can finish or migrate saved work. Announce the breaking change and identify the last compatible release tag. Check for shared fixtures before retiring the skill's commands, plugin entries, adapters and tests together.
+For a breaking change, identify the last compatible release and verify how users can retain or migrate saved work. Keep portable commands and shared fixtures independent of optional runtime components.
 
 ## Versioning
 
@@ -42,7 +42,7 @@ bun run generate:catalog
 
 Do not edit generated catalog content manually. `bun run check` fails when it is stale.
 
-All repository TypeScript uses the strict root `tsconfig.json`. Runtime adapters, scripts, and tests are typechecked together so shared contracts cannot drift behind transpile-only checks.
+All repository TypeScript uses the strict root `tsconfig.json`. Installers, scripts and tests share one type check. CI also audits the lockfile and runs the offline slide layout check in Chrome.
 
 ## Evaluation
 

@@ -1,0 +1,4 @@
+interface:
+  display_name: "Prep That Deck"
+  short_description: "Design PDF, PowerPoint, HTML and Google Slides decks"
+  default_prompt: "Use $prep-that-deck to create or improve this presentation in the requested PDF, PPTX, HTML or Google Slides format, checking the available editing and export tools first."

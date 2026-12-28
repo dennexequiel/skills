@@ -13,6 +13,7 @@
     "agent-skills",
     "documentation",
     "markdown",
+    "presentations",
     "technical-writing",
     "workflow",
     "verification"
@@ -20,8 +21,8 @@
   "skills": [
     "./skills/ace",
     "./skills/check-that-work",
+    "./skills/prep-that-deck",
     "./skills/prep-that-doc",
-    "./skills/prep-that-flow",
-    "./skills/prep-that-slide"
+    "./skills/prep-that-flow"
   ]
 }

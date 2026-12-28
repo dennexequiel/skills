@@ -12,9 +12,9 @@ You can [install a single skill](#install-a-skill) or use the [Claude Code plugi
 | Skill | What it does | Install name | Status |
 | --- | --- | --- | --- |
 | [Check That Work](skills/check-that-work/) | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. | `check-that-work` | experimental |
+| [Prep That Deck](skills/prep-that-deck/) | Create, review or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides. | `prep-that-deck` | experimental |
 | [Prep That Doc](skills/prep-that-doc/) | Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links. | `prep-that-doc` | stable |
 | [Prep That Flow](skills/prep-that-flow/) | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. | `prep-that-flow` | experimental |
-| [Prep That Slide](skills/prep-that-slide/) | Create or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides. | `prep-that-slide` | experimental |
 
 The installer also lists [deprecated skills](docs/deprecated-skills.md). Their commands still work. The guide explains what to use for new work.
 <!-- catalog:end -->
@@ -59,7 +59,9 @@ If a test only checks for the "Saved" message, the review should flag the refres
 
 ### Prepare a presentation
 
-> Use prep-that-slide to turn these usability test notes into three slides for the product team. Show where people lost work, how they tried to recover it and what we should test next.
+> Use prep-that-deck to brief the product team. Six of eight participants saw "Saved". We never asked them to reopen the draft.
+
+"Six people saw confirmation" is supported. "Six people recovered their work" would need a different test. Put that gap on the evidence slide and ask the team to test reopening.
 
 ## Contributing
 
@@ -67,4 +69,4 @@ If a test only checks for the "Saved" message, the review should flag the refres
 
 ## License
 
-The [MIT license](LICENSE) covers this repository. Each skill includes a copy.
+The [MIT license](LICENSE) covers the project's own work. Each skill includes a copy. Prep That Deck bundles [fonts](skills/prep-that-deck/assets/fonts/manifest.json) under the SIL Open Font License and [Phosphor icons](skills/prep-that-deck/assets/icons/phosphor/LICENSE.txt) under their own MIT license.
