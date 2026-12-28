@@ -17,6 +17,7 @@ export function renderText(result: ScanResult, strict: boolean): string {
       output.push(`  skipped: ${document.skipped.reason}`)
       continue
     }
+    for (const { line, column } of document.uncheckedLinks ?? []) output.push(`  ${line}:${column} local link unchecked`)
     const findings = document.findings.filter((finding) => strict || finding.severity !== "LOW")
     visible += findings.length
     if (!findings.length) output.push("  no candidates")

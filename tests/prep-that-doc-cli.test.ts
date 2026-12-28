@@ -1,5 +1,5 @@
 import { describe, expect, test } from "bun:test"
-import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from "node:fs/promises"
+import { mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile } from "node:fs/promises"
 import { execFileSync, spawnSync } from "node:child_process"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
@@ -10,7 +10,7 @@ const node = process.env.PREPDOC_NODE ?? "node"
 
 type Invocation = { status: number | null; stdout: string; stderr: string }
 type Category = "structural" | "factualGap" | "stylistic"
-type JsonResult = { schemaVersion: string; rulesetVersion: string; profile: string; documents: Array<{ file: string; profile: string; skipped?: { reason: string }; findings: Array<{ rule: string; category: Category; severity: string }> }>; findings: Array<{ rule: string; category: Category; severity: string }>; summary: Record<Category, number> }
+type JsonResult = { schemaVersion: string; rulesetVersion: string; profile: string; documents: Array<{ file: string; profile: string; skipped?: { reason: string }; uncheckedLinks?: Array<{ line: number; column: number }>; findings: Array<{ rule: string; category: Category; severity: string }> }>; findings: Array<{ rule: string; category: Category; severity: string }>; summary: Record<Category, number> }
 
 function invoke(runtime: string, cwd: string, args: string[], input?: Buffer): Invocation {
   const result = spawnSync(runtime, [scanner, ...args], { cwd, input, encoding: "utf8", timeout: 10_000, killSignal: "SIGKILL" })
@@ -27,6 +27,8 @@ async function temporaryRepository(): Promise<string> {
   git(directory, ["init", "--quiet"])
   git(directory, ["config", "user.email", "tests@example.test"])
   git(directory, ["config", "user.name", "Prepdoc tests"])
+  // Fixture commits use a fictional author and must never prompt for a contributor's signing key.
+  git(directory, ["config", "commit.gpgSign", "false"])
   return directory
 }
 
@@ -119,6 +121,101 @@ describe("prep-that-doc CLI", () => {
       expect(new Set(output.documents.map((document) => document.file)).size).toBe(output.documents.length)
       expectInvariants(output)
     }, true)
+  })
+
+  test("changed discovery skips symlinks at every depth and files replaced by directories", async () => {
+    await withDirectory(async (directory) => {
+      const root = join(directory, "repo")
+      await mkdir(join(root, "docs"), { recursive: true })
+      git(root, ["init", "--quiet"])
+      await writeFile(join(root, "docs", "plan.md"), "# Plan\n")
+      await writeFile(join(root, "other.md"), "# Other\n")
+      git(root, ["add", "."])
+      await rename(join(root, "docs"), join(directory, "outside"))
+      await rename(join(root, "other.md"), join(directory, "other.md"))
+      await mkdir(join(root, "other.md"))
+      await writeFile(join(root, "guide.md"), "# Guide\n")
+      await writeFile(join(directory, "outside", "plan.md"), Buffer.from([0xff]))
+      await symlink("../outside", join(root, "docs"), "dir")
+      await symlink("../outside/plan.md", join(root, "alias.md"))
+      await symlink("guide.md", join(root, "duplicate.md"))
+      for (const runtime of [node, process.execPath]) {
+        const result = invoke(runtime, root, ["--changed", "--format", "json"])
+        expect(result.status).toBe(0)
+        expect(json(result).documents.map((item) => item.file)).toEqual(["guide.md"])
+      }
+    })
+  })
+
+  test("distinguishes missing local files from unchecked links without printing their targets", async () => {
+    await withDirectory(async (directory) => {
+      const root = join(directory, "repo")
+      const docs = join(root, "docs")
+      await mkdir(docs, { recursive: true })
+      git(root, ["init", "--quiet"])
+      await writeFile(join(directory, "private.md"), "# Private\n")
+      await writeFile(join(root, "public.md"), "# Public\n")
+      await symlink("../..", join(docs, "alias"), "dir")
+      await symlink("../../absent.md", join(docs, "leaf.md"))
+      const source = [
+        "[exists](../public.md)", "[missing](../missing.md)", "[outside](../../private.md)",
+        "[escaped](%2e%2e/%2e%2e/absent.md)", "[directory](alias/private.md)", "[leaf](leaf.md)",
+        `[absolute](<${join(directory, "absent.md")}>)`, "[bad](bad%00name)", "[invalid](bad%zz)",
+        "[drive](C:/private.md)", "[backslash](d:\\private.md)", "[encoded](E:%2Fprivate.md)",
+        "[web](https://example.test/) [network](//example.test/) [here](#heading)",
+      ].join("\n")
+      await writeFile(join(docs, "guide.md"), source)
+      for (const runtime of [node, process.execPath]) {
+        const result = invoke(runtime, docs, ["--format", "json", "guide.md"])
+        const output = json(result)
+        expect(output.findings.map((item) => item.rule)).toEqual(["link-dead"])
+        expect(output.documents[0]?.uncheckedLinks).toEqual([3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((line) => ({ line, column: 1 })))
+        expect(result.stdout).toContain("../missing.md")
+        expect(result.stdout).not.toContain("private.md")
+        expect(result.stdout).not.toContain("absent.md")
+        expectInvariants(output)
+        const text = invoke(runtime, docs, ["--stdin"], Buffer.from("[outside](../../absent.md)"))
+        expect(text.status).toBe(0)
+        expect(text.stdout).toContain("1:1 local link unchecked")
+        expect(text.stdout).not.toContain("absent.md")
+      }
+    })
+  })
+
+  test("limits automatic config discovery and honors explicit files and configuration", async () => {
+    await withDirectory(async (directory) => {
+      const nested = join(directory, "nested")
+      await mkdir(nested)
+      await writeFile(join(directory, ".prepdocrc"), JSON.stringify({ version: 1, defaultProfile: "changelog" }))
+      await writeFile(join(directory, "note.md"), "# Note\n")
+      const args = ["--format", "json", "../note.md"]
+      expect(json(invoke(node, nested, args)).profile).toBe("generic")
+      expect(json(invoke(node, nested, [...args, "--config", "../.prepdocrc"])).profile).toBe("changelog")
+      await symlink("../.prepdocrc", join(nested, ".prepdocrc"))
+      for (const runtime of [node, process.execPath]) {
+        const result = invoke(runtime, nested, args)
+        expect(result.status).toBe(2)
+        expect(error(result)).toContain("Cannot read configuration")
+        expect(json(invoke(runtime, nested, [...args, "--config", ".prepdocrc"])).profile).toBe("changelog")
+      }
+      await writeFile(join(directory, ".prepdocrc"), "fictional private text")
+      expect(error(invoke(node, nested, [...args, "--config", "../.prepdocrc"]))).not.toContain("fictional")
+    })
+  })
+
+  test("redacts headings and evidence without dropping findings or locations", async () => {
+    await withDirectory(async (directory) => {
+      const input = Buffer.from("# Fictional project\n\n[Plan](fictional-plan.md)\n")
+      for (const format of ["json", "text"]) {
+        const result = invoke(node, directory, ["--stdin", "--redact", "--format", format], input)
+        expect(result.status).toBe(1)
+        expect(result.stdout).not.toMatch(/fictional/i)
+        expect(result.stdout).toContain("[redacted]")
+        expect(result.stdout).toContain("link-dead")
+        if (format === "json") expectInvariants(json(result))
+        else expect(result.stdout).toContain("3:1")
+      }
+    })
   })
 
   test("returns 2 for Git failures and 0 for an empty changed selection", async () => {

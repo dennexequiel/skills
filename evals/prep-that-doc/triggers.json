@@ -2,6 +2,7 @@
   "skill": "prep-that-doc",
   "version": 1,
   "positive": [
+    "Draft an engineering decision record from these meeting notes and identify any unresolved tradeoffs.",
     "Run prep-that-doc over this cutover plan before I share it with the on-call team.",
     "This spec reads like an AI wrote it. Fix the structure and the em dashes.",
     "Review my ADR for heading hierarchy and whether the comparison should be a table.",

@@ -1,12 +1,14 @@
 import { createHash } from "node:crypto"
-import { existsSync } from "node:fs"
-import { dirname, resolve } from "node:path"
+import { dirname, resolve, win32 } from "node:path"
+import { inspectPath } from "./input.ts"
 import { PROFILE_SECTIONS, isRiskBearing } from "./policy.ts"
 import { RULES, RULE_BY_ID } from "./registry.ts"
 import { inlineLinks, locationReader, parseMarkdownRegions, protectedSectionLines } from "./regions.ts"
-import { type DocumentResult, type Finding, type PrepdocConfig, type ResolvedProfile, type Rule, type ScanResult, SCHEMA_VERSION, RULESET_VERSION } from "./types.ts"
+import { type DocumentResult, type Finding, type Location, type PrepdocConfig, type ResolvedProfile, type Rule, type ScanResult, SCHEMA_VERSION, RULESET_VERSION } from "./types.ts"
 
 const EXCERPT_LENGTH = 96
+const REDACTED = "[redacted]"
+const WINDOWS_DRIVE_PATH = /^[a-z]:(?:[\\/]|%2f|%5c)/i
 const EXTERNAL_TARGET = /^(?:[a-z][a-z0-9+.-]*:|\/\/|#)/i
 const REFERENCE = /^ {0,3}\[([^\]]+)\]:\s*(?:<([^>]+)>|(\S+))/gm
 const REFERENCE_LINK = /!?\[([^\]]+)\]\[([^\]]*)\]/g
@@ -14,6 +16,8 @@ const REFERENCE_LINK = /!?\[([^\]]+)\]\[([^\]]*)\]/g
 export type ScanDocumentOptions = {
   file: string
   absoluteFile?: string
+  root?: string
+  redact?: boolean
   source: string
   profile: ResolvedProfile
   config: PrepdocConfig
@@ -52,18 +56,22 @@ function maskTerminology(text: string, accepted: readonly string[]): string {
   return chars.join("")
 }
 
-function localTarget(raw: string, directory: string): string | undefined {
+function localTarget(raw: string, directory: string, root: string): { missing: string } | "unchecked" | undefined {
   const target = raw.replace(/^<|>$/g, "").replace(/\\([\\()[\]<> ])/g, "$1")
+  if (WINDOWS_DRIVE_PATH.test(target)) return "unchecked"
   if (!target || EXTERNAL_TARGET.test(target)) return undefined
   const pathname = target.split(/[?#]/, 1)[0] ?? ""
   if (!pathname) return undefined
-  let decoded: string
   try {
-    decoded = decodeURIComponent(pathname)
+    const decoded = decodeURIComponent(pathname)
+    if (win32.isAbsolute(decoded) || decoded.includes("\0") || decoded.includes("\\") || EXTERNAL_TARGET.test(decoded)) return "unchecked"
+    const entry = inspectPath(root, resolve(directory, decoded))
+    if (entry === "missing") return { missing: decoded }
+    if (entry === "unchecked" || (!entry.isFile() && !entry.isDirectory())) return "unchecked"
   } catch {
-    decoded = pathname
+    return "unchecked"
   }
-  return existsSync(resolve(directory, decoded)) ? undefined : decoded
+  return undefined
 }
 
 function linkTargets(source: string): Array<{ index: number; target: string }> {
@@ -126,11 +134,11 @@ export function scanDocument(options: ScanDocumentOptions): DocumentResult {
       confidence: rule.confidence,
       file,
       location,
-      evidence: clip(evidence),
+      evidence: options.redact ? REDACTED : clip(evidence),
       action: rule.action,
       autofix: rule.autofix,
       profile,
-      section: { line: heading?.line ?? 0, heading: heading?.title ?? "(before the first heading)" },
+      section: { line: heading?.line ?? 0, heading: options.redact ? REDACTED : heading?.title ?? "(before the first heading)" },
     })
   }
 
@@ -158,10 +166,14 @@ export function scanDocument(options: ScanDocumentOptions): DocumentResult {
     if (table.columns < 2 || table.rows < 1) add(findRule("table-underfit"), sourceOffsetForLine(source, table.line), table.text)
     for (const cell of table.extraCells) add(findRule("table-extra-cell"), cell.offset, cell.text)
   }
-  const directory = dirname(options.absoluteFile ?? file)
+  const directory = dirname(resolve(options.absoluteFile ?? file))
+  const uncheckedLinks: Location[] = []
   for (const link of linkTargets(regions.linkSource)) {
-    const target = localTarget(link.target, directory)
-    if (target) add(findRule("link-dead"), link.index, target)
+    const location = locate(link.index)
+    if (protectedLines.has(location.line) || config.disabledRules.includes("link-dead")) continue
+    const target = localTarget(link.target, directory, options.root ?? directory)
+    if (target === "unchecked") uncheckedLinks.push(location)
+    else if (target) add(findRule("link-dead"), link.index, target.missing)
   }
 
   const present = new Set(regions.headings.map((heading) => normalized(heading.title)))
@@ -191,7 +203,7 @@ export function scanDocument(options: ScanDocumentOptions): DocumentResult {
   if (dashes.length >= 2 && dashes.length * config.houseStyle.emDashWordsPerOccurrence > words) add(findRule("tell-emdash"), dashes[0]?.index ?? 0, `${dashes.length} em dashes in ${words} prose words`)
 
   results.sort((left, right) => left.location.line - right.location.line || left.location.column - right.location.column || left.rule.localeCompare(right.rule) || left.fingerprint.localeCompare(right.fingerprint))
-  return { file, profile, findings: results }
+  return { file, profile, findings: results, ...(uncheckedLinks.length ? { uncheckedLinks } : {}) }
 }
 
 export function buildResult(documents: DocumentResult[]): ScanResult {

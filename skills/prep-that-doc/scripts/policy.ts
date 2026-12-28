@@ -1,5 +1,5 @@
-import { existsSync, readFileSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
+import { inspectPath, readRegularFile } from "./input.ts"
 import { parseMarkdownRegions } from "./regions.ts"
 import { RULE_BY_ID } from "./registry.ts"
 import { PROFILES, SEVERITIES, type PrepdocConfig, type Profile, type ResolvedProfile, type Severity } from "./types.ts"
@@ -86,8 +86,8 @@ export function parseConfig(source: string, file = ".prepdocrc"): ParsedConfig {
   let parsed: unknown
   try {
     parsed = JSON.parse(source)
-  } catch (error) {
-    throw new ConfigError(`Cannot parse ${file}: ${error instanceof Error ? error.message : String(error)}`)
+  } catch {
+    throw new ConfigError(`Cannot parse ${file}: invalid JSON.`)
   }
   if (!isRecord(parsed) || hasUnsafeKey(parsed)) throw new ConfigError(`${file} must be a JSON object without prototype keys.`)
   const allowed = new Set(["version", "defaultProfile", "acceptedTerminology", "protectedSections", "disabledRules", "severityOverrides", "houseStyle"])
@@ -140,26 +140,25 @@ export function mergeConfig(base: PrepdocConfig, override: ParsedConfig): Prepdo
   }
 }
 
-export function findConfig(cwd: string, repositoryRoot?: string, explicit?: string): PrepdocConfig {
+export function findConfig(cwd: string, repositoryRoot = cwd, explicit?: string): PrepdocConfig {
   const target = explicit ? resolve(cwd, explicit) : findNearestConfig(cwd, repositoryRoot)
   if (!target) return mergeConfig(DEFAULT_CONFIG, {})
-  if (!existsSync(target)) throw new ConfigError(`Cannot read configuration ${target}.`)
   let source: string
   try {
-    source = readFileSync(target, "utf8")
+    source = readRegularFile(target, explicit ? undefined : repositoryRoot).toString("utf8")
   } catch (error) {
     throw new ConfigError(`Cannot read configuration ${target}: ${error instanceof Error ? error.message : String(error)}`)
   }
   return mergeConfig(DEFAULT_CONFIG, parseConfig(source, target))
 }
 
-function findNearestConfig(cwd: string, repositoryRoot?: string): string | undefined {
+function findNearestConfig(cwd: string, repositoryRoot: string): string | undefined {
   let directory = resolve(cwd)
-  const boundary = repositoryRoot ? resolve(repositoryRoot) : undefined
+  const boundary = resolve(repositoryRoot)
   for (;;) {
     const candidate = join(directory, ".prepdocrc")
-    if (existsSync(candidate)) return candidate
-    if (boundary && directory === boundary) return undefined
+    if (inspectPath(boundary, candidate) !== "missing") return candidate
+    if (directory === boundary) return undefined
     const parent = dirname(directory)
     if (parent === directory) return undefined
     directory = parent

@@ -58,16 +58,17 @@ const configuration = {
     houseStyle: object({ allowCurlyQuotes: scalar("boolean"), emDashWordsPerOccurrence: scalar("integer", { minimum: 1, maximum: 10_000 }) }, []),
   }, ["version"]),
 }
+const location = object({ line: scalar("integer", { minimum: 1 }), column: scalar("integer", { minimum: 1 }) })
 const finding = object({
   fingerprint: scalar("string", { pattern: "^[a-f0-9]{16}$" }),
   rule: enumeration(ruleIDs), category: enumeration(CATEGORIES), severity: enumeration(SEVERITIES), confidence: enumeration(CONFIDENCES),
-  file: text, location: object({ line: scalar("integer", { minimum: 1 }), column: scalar("integer", { minimum: 1 }) }),
+  file: text, location,
   evidence: text, action: text, autofix: enumeration(AUTOFIXES), profile: enumeration(resolvedProfiles),
   section: object({ line: count, heading: text }),
 })
 const findings = array({ $ref: "#/$defs/finding" })
 const versions = { schemaVersion: { const: SCHEMA_VERSION }, rulesetVersion: { const: RULESET_VERSION } }
-const document = object({ file: text, profile: enumeration(resolvedProfiles), findings, skipped: object({ reason: text }) }, ["file", "profile", "findings"])
+const document = object({ file: text, profile: enumeration(resolvedProfiles), findings, skipped: object({ reason: text }), uncheckedLinks: array(location) }, ["file", "profile", "findings"])
 const output = {
   $schema: "https://json-schema.org/draft/2020-12/schema",
   title: "Prep That Doc scanner output",

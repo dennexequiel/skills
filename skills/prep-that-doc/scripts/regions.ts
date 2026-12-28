@@ -22,10 +22,18 @@ const LIST_MARKER = /^ {0,3}(?:[-+*]|\d{1,9}[.)])([ \t]+|$)/
 const THEMATIC_BREAK = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/
 const TAB_WIDTH = 4
 const REFERENCE_DEFINITION = /^ {0,3}\[[^\]]+\]:\s*\S/
-const GENERATED = /@generated|(?:code |file |document )?generated (?:by|file|document)|do not edit/i
+const GENERATED_HEADER_LINES = 8
+const GENERATED_NOTICE = /^(?:this is an? )?generated (?:by|file|document)\b/i
+const GENERATED_FILE = /^(?:this )?(?:code|file|document) (?:(?:is|was) )?generated\b/i
+const DO_NOT_EDIT = /^do not edit(?: this (?:file|document))?(?: manually| by hand)?[.!]?$/i
 const TABLE_DIVIDER_CELL = /^\s*:?-{3,}:?\s*$/
 const PATH_OR_COMMAND = /(?:\B(?:\.?\.?\/|\/)[A-Za-z0-9_.@%+~=:/\\-]+|\b(?:git|bun|node|npm|pnpm|yarn|curl|docker|kubectl)\s+[\w@./:=\-]+|\bv?\d+(?:\.\d+){1,3}\b)/g
 const CITATION = /\[(?:@[^\]]+|\^[^\]]+)\]/g
+
+function isGeneratedNotice(comment: string): boolean {
+  const notice = comment.trim().replace(/\s+/g, " ").replace(/\b(?:auto[- ]?|automatically )generated\b/i, "generated")
+  return /^@generated\b/i.test(notice) || GENERATED_NOTICE.test(notice) || GENERATED_FILE.test(notice) || DO_NOT_EDIT.test(notice)
+}
 
 function maskRange(chars: string[], start: number, end: number): void {
   for (let index = start; index < end; index += 1) {
@@ -209,6 +217,7 @@ export function parseMarkdownRegions(source: string): MarkdownRegions {
   const codeSpans = inlineRanges(source)
   const listIndents: number[] = []
   let inComment = false
+  let headerCommentStart: number | undefined
   let quoteContinuation = false
   for (; index < lines.length; index += 1) {
     const line = (lines[index] ?? "").replace(/\r$/, "")
@@ -258,9 +267,16 @@ export function parseMarkdownRegions(source: string): MarkdownRegions {
       const start = inComment ? cursor : line.indexOf("<!--", cursor)
       if (start === -1) break
       if (!inComment && codeSpans.some((range) => range.start <= offset + start && range.end > offset + start)) { cursor = start + 4; continue }
-      if (!inComment && index < 8 && GENERATED.test(line.slice(start))) generatedReason = "generated document comment"
+      if (!inComment && index < GENERATED_HEADER_LINES && !line.slice(0, start).trim()) headerCommentStart = offset + start + 4
       const end = line.indexOf("-->", start + (inComment ? 0 : 4))
       const last = end === -1 ? line.length : end + 3
+      if (end !== -1 && headerCommentStart !== undefined) {
+        // Only a standalone file notice can suppress checks on the rest of the document.
+        if (!line.slice(last).trim() && isGeneratedNotice(source.slice(headerCommentStart, offset + end))) {
+          generatedReason = "generated document comment"
+        }
+        headerCommentStart = undefined
+      }
       protect(offset + start, offset + last)
       inComment = end === -1
       cursor = last

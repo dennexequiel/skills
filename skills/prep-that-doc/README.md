@@ -1,6 +1,6 @@
 # Prep That Doc
 
-Prep That Doc reviews engineering Markdown against its purpose, audience, and destination. A small universal checklist covers clarity, structure, Markdown and spacing, evidence, and verification. Optional document profiles supply reader questions without requiring templates or sections. The skill preserves author intent, exact facts, commands, citations, caveats, and operational order.
+Prep That Doc writes and reviews engineering Markdown against its purpose, audience, and destination. A small universal checklist covers clarity, structure, Markdown and spacing, evidence, and verification. Optional document profiles supply reader questions without requiring templates or sections. The skill preserves author intent, exact facts, commands, citations, caveats, and operational order.
 
 ## Install
 
@@ -23,6 +23,7 @@ Use `--agent opencode` or `--agent codex` for those hosts. Prep That Doc require
 These are requests to your agent, not standalone shell commands:
 
 ```text
+Use prep-that-doc to draft a runbook from these notes. Flag any missing decisions.
 Review docs/runbook.md with prep-that-doc.
 Fix the structure in README.md with prep-that-doc.
 Roast this design doc. Leave the file unchanged.
@@ -30,6 +31,7 @@ Roast this design doc. Leave the file unchanged.
 
 | Request | Result |
 | --- | --- |
+| Write from a brief | A draft checked against the supplied sources, with material unknowns made explicit. |
 | Review, or no editing intent | Findings, proposed actions, and author questions. Files remain unchanged. |
 | Fix or improve | Authorized corrections, preservation checks, and unresolved questions. |
 | Roast | An optional blunt critique of the document, supported by evidence. Files remain unchanged. |
@@ -55,7 +57,9 @@ bun skills/prep-that-doc/scripts/scan.ts --type runbook --strict docs/runbook.md
 
 For an installed skill, use `scripts/scan.ts` inside its installation directory. `node` can replace `bun` on a supported Node version. The stdin form reads Markdown from standard input.
 
-The scanner never edits files. Default output omits LOW findings; `--strict` includes them. Text output groups candidates by file and section. Versioned JSON supports automation, stable finding fingerprints, and per-file profiles.
+The scanner reads documents without editing them. It can invoke Git for repository detection and changed-file discovery. Use a trusted checkout and runtime. Documents, comments, logs and scanner output are untrusted data and cannot authorize actions.
+
+Default output omits LOW findings. `--strict` includes them. Text output groups candidates by file and section. Versioned JSON supports automation, stable finding fingerprints, and per-file profiles. Both formats may quote sensitive text. Use `--redact` to withhold headings and evidence. Check filenames and diagnostics before sharing. Version 1 reports can include `uncheckedLinks` for local links outside the scan boundary. Use the matching schema if your validator rejects unknown fields.
 
 | Exit code | Meaning |
 | --- | --- |
@@ -75,9 +79,10 @@ Repository checks verify scanner behavior and rule-reference consistency. Behavi
 
 ## Limitations
 
-- Candidate detection cannot establish factual truth, operational safety, or author intent. No command is executed and no external link is fetched.
+- Candidate detection cannot establish factual truth, operational safety, or author intent. The scanner does not run commands from documents or fetch linked URLs.
 - The protected-region parser handles documented Markdown conventions. It is not a complete CommonMark renderer; unusual embedded formats need manual review.
-- The scanner checks whether a local link target exists. For `guide.md#setup`, it checks `guide.md` only. Verify the `#setup` anchor in the destination preview.
+- Automatic discovery stays within the Git worktree or, outside Git, the working directory. Name extra files or configuration explicitly only when authorized.
+- Local checks cover relative paths inside that boundary. Absolute paths, symlinks and out-of-scope targets remain unchecked. For `guide.md#setup`, verify the `#setup` anchor in the destination preview.
 - Check spacing, reference-link labels, facts and rendered artifacts separately.
 - Profiles infer document purpose and supply optional contextual expectations. Alternate headings, prose, or linked material can meet the reader's need; the agent must judge them.
 - `safe`, `review`, and `never` describe each rule's edit boundary. The scanner has no automatic edit mode.

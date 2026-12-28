@@ -14,12 +14,13 @@ type Arguments = {
   profile: Profile
   format: "text" | "json"
   strict: boolean
+  redact: boolean
   config?: string
   profileSpecified: boolean
   help: boolean
 }
 
-const USAGE = "Usage: scan.ts [--stdin | --changed | files...] [--base <ref>] [--type <profile>] [--format text|json] [--strict] [--config <path>] [--]"
+const USAGE = "Usage: scan.ts [--stdin | --changed | files...] [--base <ref>] [--type <profile>] [--format text|json] [--strict] [--redact] [--config <path>] [--]"
 
 class ArgumentError extends Error {
   constructor(message: string) {
@@ -29,7 +30,7 @@ class ArgumentError extends Error {
 }
 
 function parseArguments(argv: string[]): Arguments {
-  const arguments_: Arguments = { files: [], stdin: false, changed: false, profile: "auto", format: "text", strict: false, help: false, profileSpecified: false }
+  const arguments_: Arguments = { files: [], stdin: false, changed: false, profile: "auto", format: "text", strict: false, redact: false, help: false, profileSpecified: false }
   let pathsOnly = false
   for (let index = 0; index < argv.length; index += 1) {
     const value = argv[index] ?? ""
@@ -61,10 +62,14 @@ function parseArguments(argv: string[]): Arguments {
       arguments_.strict = true
       continue
     }
+    if (value === "--redact") {
+      arguments_.redact = true
+      continue
+    }
     const option = value === "--type" || value === "--format" || value === "--config" || value === "--base" ? value : undefined
     if (!option) throw new ArgumentError(`Unknown option ${value}.`)
     const next = argv[index + 1]
-    const isFlag = next === "--help" || next === "-h" || next === "--stdin" || next === "--changed" || next === "--strict" || next === "--type" || next === "--format" || next === "--config" || next === "--base"
+    const isFlag = next === "--help" || next === "-h" || next === "--stdin" || next === "--changed" || next === "--strict" || next === "--redact" || next === "--type" || next === "--format" || next === "--config" || next === "--base"
     if (!next || next === "--" || (option !== "--base" && next.startsWith("-")) || isFlag) throw new ArgumentError(`${option} requires a value.`)
     index += 1
     if (option === "--type") {
@@ -118,10 +123,10 @@ async function main(argv: string[]): Promise<number> {
     const config = findConfig(cwd, root, arguments_.config)
     const inputRoot = arguments_.changed ? root ?? cwd : cwd
     const paths = arguments_.changed ? await changedPaths(inputRoot, arguments_.base) : arguments_.files
-    const sources = await readSources(inputRoot, paths, arguments_.stdin ? await stdinSource() : undefined)
+    const sources = await readSources(inputRoot, paths, arguments_.stdin ? await stdinSource() : undefined, arguments_.changed)
     const documents = sources.map((input) => {
       const profile = inferProfile(input.file, input.source, arguments_.profile, arguments_.profileSpecified ? "auto" : config.defaultProfile)
-      return scanDocument({ ...input, profile, config })
+      return scanDocument({ ...input, profile, config, root: root ?? cwd, redact: arguments_.redact })
     })
     const result = buildResult(documents)
     const visible = visibleFindings(result, arguments_.strict)
