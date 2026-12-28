@@ -16,13 +16,13 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 
 | Skill | Host | Format-compatible | Smoke-tested | Automation adapter | Invocation |
 | --- | --- | --- | --- | --- | --- |
-| [Ace](../skills/ace/) | OpenCode 1 | Yes | Yes (`bun run smoke:opencode`) | Yes | Native discovery or `/ace` with the adapter |
+| [Ace](../skills/ace/) | OpenCode 1 | Yes | Not yet | No | Portable `/ace` with the bundle |
 | [Ace](../skills/ace/) | OpenCode 2 | Yes | Yes (`bun run smoke:opencode`) | No | Portable `/ace` with the bundle |
 | [Ace](../skills/ace/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | `/ace` standalone or `/dennexequiel-skills:ace` via plugin |
 | [Ace](../skills/ace/) | Codex CLI | Yes | Not yet | No | `$ace` or `/skills` |
 | [Ace](../skills/ace/) | Pi | Yes | Not yet | No | `/skill:ace` |
 | [Ace](../skills/ace/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery after `agy plugin install` |
-| [Check That Work](../skills/check-that-work/) | OpenCode 1 | Yes | Not yet | Yes | `/check-that-work` with the adapter |
+| [Check That Work](../skills/check-that-work/) | OpenCode 1 | Yes | Not yet | No | Portable `/check-that-work` with the bundle |
 | [Check That Work](../skills/check-that-work/) | OpenCode 2 | Yes | Yes (`bun run smoke:opencode`) | No | Portable `/check-that-work` with the bundle |
 | [Check That Work](../skills/check-that-work/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | `/check-that-work` standalone or `/dennexequiel-skills:check-that-work` via plugin |
 | [Check That Work](../skills/check-that-work/) | Codex CLI | Yes | Not yet | No | `$check-that-work` or `/skills` |
@@ -43,16 +43,15 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 
 ## Smoke Scope
 
-OpenCode 2.5.1 discovers both skill and command files. The Ace automation plugin targets OpenCode 1. [OpenCode 2 uses a different plugin API](https://opencode.ai/docs/migrate-v1/). The installer selects portable commands on version 2. Discovery alone cannot establish access to saved Ace missions or automatic continuation.
+OpenCode 2.5.1 discovers both skills and both commands in the portable bundle. OpenCode 1 installation has fixture coverage only. Neither version gets an automation plugin. For saved Ace missions, follow the [OpenCode 1 handoff steps](../adapters/opencode/#keep-a-saved-mission) before upgrading.
 
 | Command | Evidence established |
 | --- | --- |
-| `bun run smoke:opencode` on OpenCode 1 | A native, completed `ace_status` event from the checkout's adapter, identified by its source hash, through the staged `/ace` command. |
 | `bun run smoke:opencode` on OpenCode 2 | An isolated local server lists each staged skill and command exactly once. No model call or plugin execution. |
 | `bun run smoke:claude-code` | Claude Code accepts the staged plugin and marketplace manifests. |
 | `bun run smoke:agy` | Antigravity accepts the staged plugin and reports the catalog's skill count. |
 
-Packaging validation does not prove a model follows the skill, and an empty-session status call does not prove a mission lifecycle. Adapter regression tests and recorded behavioral runs provide that separate evidence.
+Packaging and discovery checks do not establish how a model follows a skill. Use recorded behavioral runs for that evidence.
 
 The [Claude Code plugin review](../evals/check-that-work/README.md#claude-code-plugin-review) covers automatic skill selection and a local signoff decision. The manifest check makes no model calls.
 

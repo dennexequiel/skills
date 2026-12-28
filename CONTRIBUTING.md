@@ -4,7 +4,7 @@ Keep each skill self-contained so people can install it on its own. To use a ski
 
 ## Set up the repository
 
-Use Git and Bun. Some adapter tests use Git to identify the files they check, so run the suite in a clone.
+Use Git and Bun. Run checks in a clone. Installer and evaluation tests use disposable Git repositories.
 
 ```sh
 git clone https://github.com/dennexequiel/skills.git
@@ -13,11 +13,13 @@ bun install --frozen-lockfile
 bun run check
 ```
 
-The repository pins TypeScript and the types for supported agent APIs. The skill bundles have no runtime package dependencies.
+The repository pins TypeScript and Bun types for development. Run `bun audit` to check the locked dependencies. The skill bundles have no runtime package dependencies.
 
 `bun run check` validates types, skill metadata, links, bundled files, generated catalogs and installer behavior. It also checks the rules each skill defines and looks for overlapping skill descriptions.
 
 The checks validate the structure of the prompts and expected results in `evals/` without sending them to a model. Run live evaluations separately to see how an agent responds.
+
+To check whether the skill helps, choose a realistic request and write down what a correct answer must do. Run it in two fresh sessions with the same model, tools and inputs. Enable the skill in just one session. Hide which answer used the skill, compare both against the criteria and record ties and regressions. Include an easy request where extra steps would waste the user's time. Keep the model, settings and results with the review.
 
 ## Where files belong
 
@@ -32,7 +34,7 @@ The checks validate the structure of the prompts and expected results in `evals/
 | `tests/` | Tests for skill behavior, installation and repository conventions. |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests. |
 
-An adapter can save state or resume work automatically. It must preserve the skill's safety rules, required checks and limits on what the agent can do.
+An adapter must preserve the user's permissions and the skill's required checks. Document what the installer writes, how to back up private state and what a user must do to migrate. See the [security policy](SECURITY.md).
 
 ## Public content
 

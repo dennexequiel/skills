@@ -10,6 +10,7 @@
     "Show the remaining checks in the paused Ace rollout without resuming it."
   ],
   "negative": [
+    "Track the remaining checks against this issue and tell me what evidence is missing.",
     "Audit this finished change against the ticket and report missing checks without starting a mission.",
     "Fix the typo in the page title.",
     "What does this function do?",

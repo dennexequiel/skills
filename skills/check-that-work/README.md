@@ -38,10 +38,10 @@ Leave vendor ingestion open. Do not change the public API.
 
 ## Compatibility
 
-Check That Work is the verification-focused successor to [Ace](https://github.com/dennexequiel/skills/tree/main/skills/ace). You can install it alongside Ace. Existing `--skill ace` installs, the four mission modes, `/ace` controls and saved OpenCode missions remain available. Finish or resume those missions with Ace. No state transfer is needed.
+You can install Check That Work alongside [Ace](https://github.com/dennexequiel/skills/tree/main/skills/ace) (`--skill ace`). Both skills work independently. For a mission review, supply a redacted handoff with the original requirements and current evidence. A review preserves the mission state, including any pause.
 
-Use the skill name in clients without slash commands. The [OpenCode installer](https://github.com/dennexequiel/skills/tree/main/adapters/opencode) includes both commands. OpenCode 2 runs them as portable workflows. Saved missions and automatic continuation require the OpenCode 1 plugin. See the [compatibility matrix](https://github.com/dennexequiel/skills/blob/main/docs/compatibility.md) for host coverage.
+Use the skill name in clients without slash commands. The [OpenCode bundle](https://github.com/dennexequiel/skills/tree/main/adapters/opencode) includes both portable commands for OpenCode 1 and 2. It cannot access saved missions. For existing OpenCode 1 automation, follow the [handoff steps](https://github.com/dennexequiel/skills/tree/main/adapters/opencode#keep-a-saved-mission) before upgrading. See the [compatibility matrix](https://github.com/dennexequiel/skills/blob/main/docs/compatibility.md) for host coverage.
 
 ## Limitations
 
-The portable skill guides the agent. It has no background process, durable store or automatic change detector. A review needs the actual request and access to relevant evidence. An offline check cannot establish external behavior. A recorded check still requires inspection of what ran and what its assertions prove.
+The portable skill guides the agent. It has no background process, durable store or automatic change detector. A review needs the actual request and access to relevant evidence. Checks that could write to shared records stay unverified until an isolated target is available. An offline check cannot establish external behavior. A recorded check still requires inspection of what ran and what its assertions prove.

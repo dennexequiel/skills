@@ -4,7 +4,7 @@
 
 `triggers.json` separates positive, negative, and ambiguous routing prompts. Repository checks enforce coverage and exact prompt uniqueness. Live host/model selection evals remain a separate, optional layer because deterministic fixture validation cannot prove model routing behavior.
 
-Dated reports in `results/` describe the source snapshots and checks recorded in those runs. A SHA-256 fingerprint identifies the exact file contents used; it is not a credential or the current release version. Keep recorded fingerprints and measurements tied to their runs. Run `bun run check` and the relevant host smoke commands for evidence about the current checkout.
+Dated reports in `results/` describe the exact snapshots identified by their SHA-256 fingerprints. References to automation, recovery hooks and stable status in those reports are historical. Ace is deprecated and portable only. See the [handoff guide](../../adapters/opencode/#keep-a-saved-mission) for saved OpenCode work. Run `bun run check` and the relevant host smoke commands for evidence about the current checkout.
 
 The cases emphasize the boundaries most likely to regress:
 
@@ -22,12 +22,12 @@ The cases emphasize the boundaries most likely to regress:
 - distinguishing fresh proof, accepted baselines, and external follow-ups,
 - preserving existing authorization while planning independent delivery units.
 
-The adapter regression suite exercises state transitions and structured evidence in temporary workspaces. It cannot establish that an agent ran a claimed check or accurately captured user intent. Behavioral evaluation must inspect actual actions and artifacts, including the source state a check covered.
+The installer tests use temporary fixtures to check that plugins, package settings and mission history stay untouched. Behavioral evaluation must inspect actual actions and artifacts, including the source state a check covered.
 
 For compatibility checks, exercise a representative mission with pause/resume, a source change after verification, a user-accepted qualification, and a final criterion matrix. Record the model, skill source revision, artifacts, and result. Compare the same request without the skill when running model evaluations. Host packaging checks and schema-valid eval fixtures provide different evidence from an executed mission.
 
 The [stabilization evaluation](results/2026-09-05.md) records a paired portable run, independent test results, and the limits of that evidence.
 
-The [efficiency protocol](efficiency/README.md) measures current-context growth separately from model behavior. It provides matched portable fixtures, a command-based runner, and host-specific usage normalization without imposing a particular harness or model on the skill.
+The [efficiency protocol](efficiency/README.md) provides matched portable fixtures, a command-based runner and host-specific usage normalization.
 
 The [workflow suitability review](results/2026-09-05-suitability.md) records routing for ordinary work, explicit requests, existing missions, and bounded learning, exploration, and decision modes. It evaluates proposed first responses rather than executed missions or token savings.
