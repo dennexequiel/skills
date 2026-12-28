@@ -2,6 +2,13 @@
 
 The repository uses one SemVer version and one GitHub release stream. The release workflow reads `version` from [package.json](../package.json). The version in the [plugin manifest](../.claude-plugin/plugin.json) must match; repository checks enforce that equality. Individual skills do not carry independent versions.
 
+## Upgrade notes
+
+- Presentation workflows use `prep-that-deck`. Follow the [presentation migration steps](installation.md#migrate-a-presentation-workflow) to update prompts and script paths. Existing presentations need no conversion.
+- OpenCode 1 users with saved missions need the [private handoff steps](../adapters/opencode/#keep-a-saved-mission) before upgrading from [v0.8.1](https://github.com/dennexequiel/skills/releases/tag/v0.8.1). The portable bundle supplies commands. It leaves any installed automation and saved state untouched.
+- The document scanner can include `uncheckedLinks` in version 1 reports. Consumers with a closed schema need the [matching output schema](../skills/prep-that-doc/references/output.schema.json).
+- The presentation preview generator requires an unused output filename. Its JSON summary contains preset IDs, page count and font families.
+
 ## Create A Release
 
 1. Update `version` in both `package.json` and `.claude-plugin/plugin.json` through a reviewed change.
@@ -12,7 +19,7 @@ The repository uses one SemVer version and one GitHub release stream. The releas
 6. Start the `Release` workflow from the default branch and choose whether the release is a prerelease.
 7. Verify that the workflow succeeds and that the published `v<version>` tag targets the intended commit, with matching package and plugin versions.
 
-The workflow validates strict SemVer, installs the frozen lockfile, runs every repository check, refuses an existing tag, and creates `v<version>` plus generated GitHub release notes. It does not commit changes, publish npm packages, or modify the default branch.
+The workflow validates strict SemVer, installs the frozen lockfile, runs the dependency audit, repository checks and Chrome gallery checks, refuses an existing tag, and creates `v<version>` plus generated GitHub release notes. It does not commit changes, publish npm packages, or modify the default branch.
 
 Host smoke checks run separately from the release workflow. Their evidence is limited to the scope documented in the compatibility matrix; packaging acceptance does not prove model behavior.
 

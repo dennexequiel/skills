@@ -38,7 +38,9 @@ jobs:
         with:
           bun-version: 1.3.14
       - run: bun install --frozen-lockfile
+      - run: bun audit
       - run: bun run check
+      - run: node scripts/check-deck-preview.mjs
       - name: Read release version
         id: release
         run: |
@@ -55,7 +57,9 @@ jobs:
           VERSION: ${{ steps.release.outputs.version }}
         run: |
           args=("v${VERSION}" --target "$GITHUB_SHA" --title "v${VERSION}" --generate-notes)
-          if [[ "$PRERELEASE" == "true" ]]; then
+          root="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$GITHUB_SHA"
+          args+=(--notes "[Upgrade notes]($root/docs/releases.md#upgrade-notes) · [Active catalog]($root/catalog.json) · [Deprecated catalog]($root/docs/deprecated-skills.json)")
+          if [[ "$PRERELEASE" == "true" || "${VERSION%%+*}" == *-* ]]; then
             args+=(--prerelease)
           fi
           gh release create "${args[@]}"
