@@ -14,6 +14,19 @@
       "path": "skills/check-that-work"
     },
     {
+      "name": "prep-that-deck",
+      "displayName": "Prep That Deck",
+      "description": "Create, review or revise PDF decks, editable PowerPoint (PPTX), HTML talks and Google Slides. Use for narrative, layout, typography, design presets and export quality. Editing Google Slides requires an authorized slide editor. Skip prose editing, website implementation and PDF form filling or extraction.",
+      "summary": "Create, review or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides.",
+      "status": "experimental",
+      "areas": [
+        "presentations",
+        "documents",
+        "design"
+      ],
+      "path": "skills/prep-that-deck"
+    },
+    {
       "name": "prep-that-doc",
       "displayName": "Prep That Doc",
       "description": "Write, review, or fix engineering Markdown for useful structure, clear prose, and missing operational facts. Use for specs, READMEs, PR descriptions, architecture decisions, runbooks, cutovers, migrations, incident reports, security documents, and risk assessments. Preserve meaning and author authority. Do not use for marketing copy, fiction, or source code refactoring.",
@@ -37,19 +50,6 @@
         "usability"
       ],
       "path": "skills/prep-that-flow"
-    },
-    {
-      "name": "prep-that-slide",
-      "displayName": "Prep That Slide",
-      "description": "Create or refine PDF presentations, editable PowerPoint (PPTX), HTML talks, and Google Slides through an authorized integration with slide-editing tools. Use for slide narrative, adaptable presets, evidence layouts, typography and export quality. Use available authoring and rendering tools; the skill does not bundle an export engine or Google connection. Do not use for ordinary prose editing, website implementation, or PDF form filling and extraction.",
-      "summary": "Create or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides.",
-      "status": "experimental",
-      "areas": [
-        "presentations",
-        "documents",
-        "design"
-      ],
-      "path": "skills/prep-that-slide"
     }
   ]
 }

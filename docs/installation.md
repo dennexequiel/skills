@@ -12,6 +12,16 @@ npx skills add dennexequiel/skills --skill prep-that-doc --agent codex
 
 For a different skill, replace `prep-that-doc` with an [install name](../README.md#skills). With Bun, replace `npx` with `bunx`.
 
+## Migrate a presentation workflow
+
+[v0.8.1](https://github.com/dennexequiel/skills/tree/v0.8.1/skills/prep-that-slide) is the last release with `prep-that-slide`. For [Prep That Deck](../skills/prep-that-deck/), install `prep-that-deck` in the same scope. Add `--global` if you use a global installation.
+
+```sh
+npx skills add dennexequiel/skills --skill prep-that-deck
+```
+
+Update saved prompts and script paths to use `prep-that-deck`. Try the command on a copy of a presentation before retiring the old installation. Your slides need no conversion.
+
 ## Install across projects
 
 Use `--global` for all your projects. This example installs Prep That Doc for Claude Code. Omit `--yes` if you want to review the prompts.

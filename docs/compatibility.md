@@ -28,6 +28,10 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 | [Check That Work](../skills/check-that-work/) | Codex CLI | Yes | Not yet | No | `$check-that-work` or `/skills` |
 | [Check That Work](../skills/check-that-work/) | Pi | Yes | Not yet | No | `/skill:check-that-work` |
 | [Check That Work](../skills/check-that-work/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
+| [Prep That Deck](../skills/prep-that-deck/) | Codex CLI | Unverified | Not yet | No | Native skill discovery (unverified) |
+| [Prep That Deck](../skills/prep-that-deck/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
+| [Prep That Deck](../skills/prep-that-deck/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
+| [Prep That Deck](../skills/prep-that-deck/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
 | [Prep That Doc](../skills/prep-that-doc/) | OpenCode | Yes | Not yet | No | Native skill discovery |
 | [Prep That Doc](../skills/prep-that-doc/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | `/prep-that-doc` |
 | [Prep That Doc](../skills/prep-that-doc/) | Codex CLI | Yes | Not yet | No | `$prep-that-doc` or `/skills` |
@@ -37,9 +41,6 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 | [Prep That Flow](../skills/prep-that-flow/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
 | [Prep That Flow](../skills/prep-that-flow/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
 | [Prep That Flow](../skills/prep-that-flow/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
-| [Prep That Slide](../skills/prep-that-slide/) | Codex CLI | Unverified | Not yet | No | Native skill discovery (unverified) |
-| [Prep That Slide](../skills/prep-that-slide/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
-| [Prep That Slide](../skills/prep-that-slide/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
 
 ## Smoke Scope
 
@@ -57,14 +58,14 @@ The [Claude Code plugin review](../evals/check-that-work/README.md#claude-code-p
 
 ## Presentation Output Evidence
 
-Skill discovery and output-format delivery are separate checks. The [presentation format requirements](../skills/prep-that-slide/README.md#formats-and-requirements) describe the tools each output needs.
+Skill discovery and output-format delivery are separate checks. The [presentation format requirements](../skills/prep-that-deck/README.md#formats-and-requirements) describe the tools each output needs.
 
 | Output | Evidence in this repository | Limit |
 | --- | --- | --- |
-| PDF | [Reproducible preset exports](../evals/prep-that-slide/README.md#run-the-checks), layout checks and PDF page counts | Each delivered deck needs visual inspection. Sample checks do not certify every future deck or full PDF accessibility. |
-| Editable PPTX | Native slide authoring and delivery-check guidance | No reproducible native PowerPoint fixture is included. Editability, notes and recipient rendering need verification with the chosen tools. |
-| Google Slides | Connected editing workflow guidance | No reproducible end-to-end editing fixture is included. Required editing operations and target-deck write permission must be available. |
-| HTML | Offline static preview and browser layout checks | Full interactive-talk delivery is not tested. |
+| PDF | [Reproducible preset exports](../evals/prep-that-deck/README.md#run-the-checks), layout checks and PDF page counts | Each delivered deck needs visual inspection. Sample checks do not certify every future deck or full PDF accessibility. |
+| Editable PPTX | [Editable PPTX fixture](../evals/prep-that-deck/delivery-checks.md) with charts, workbook, notes and LibreOffice renders | Verify edits and rendering in the recipient's application. Microsoft PowerPoint is unverified. |
+| Google Slides | [Offline permission and readback scenarios](../evals/prep-that-deck/delivery-checks.md) | Live edits are unverified. Required editing operations and target-deck write permission must be available. |
+| HTML | Offline preview, style comparison, keyboard navigation, small screens, reduced motion and print checks | Verify custom talk interactions in the delivery browser. |
 
 ## Integration Gate
 
