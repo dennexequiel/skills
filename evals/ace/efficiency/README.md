@@ -2,29 +2,25 @@
 
 Measure resource use alongside independently verified outcomes. The portable skill has no dependency on a provider, tokenizer, usage API, or runtime adapter. Each evaluation identifies its harness, model, settings, and evidence coverage.
 
-## Current Context
-
-`tests/ace-context.test.ts` exercises the OpenCode current-state view and both recovery hooks with 1, 20, and 100 historical cycles. Current criteria, constraints, qualifications, and proof stay fixed while audit entries, retired criteria, superseded evidence, and historical execution windows grow.
-
-The regression permits small growth from numeric counters and preserves arbitrarily long current constraints. Historical growth must remain in the explicit audit/full views. Byte counts measure payload growth; they are not token counts or a model-cost estimate.
-
-Other adapters should test the same property through their native recovery mechanism. A harness without an adapter can use a current mission brief and a separate history file.
-
 ## Matched Runs
+
+Use a trusted, credential-free harness configuration in a disposable sandbox. The runner executes the configured commands, then runs code and tests edited by the model. Limit network and file access for the entire run. Verification uses a separate home directory and excludes harness environment variables and automatic `.env` loading. It can still read files accessible to the same account. Keep credential files and sensitive data outside its reach.
 
 Run each fixture with and without Ace using the same harness configuration. The fixtures cover CSV field preservation with a user-accepted external follow-up, and exact cache expiration using an injected clock. Both arms receive the same task and constraints. Only the instruction to load Ace differs.
 
 ```sh
 mkdir -p .local/ace-efficiency
-# Save your private harness configuration as .local/ace-efficiency/harness.json.
-bun scripts/ace-efficiency.ts .local/ace-efficiency/harness.json .local/ace-efficiency/run-01 2
+# Set HARNESS_CONFIG to the path of your local JSON configuration.
+bun scripts/ace-efficiency.ts "$HARNESS_CONFIG" .local/ace-efficiency/run-01 2
 ```
 
 The output directory must not exist. The optional repeat count defaults to one and is limited to five. Each repetition runs both fixtures and both arms. Arm order alternates between repetitions. Every model invocation has a three-minute process timeout; configure host token or cost caps in the command when supported.
 
 The repository ignores `.local/` for private configuration and scratch work. Every generated run directory also contains a `.gitignore` covering its raw transcripts, workspaces, snapshots, and result configuration. Copy only reviewed, sanitized evidence into `evals/ace/results/`; reusable fixture inputs remain tracked.
 
-The runner freezes skill and fixture snapshots, stages independent workspaces, supplies the prompt on stdin, preserves native output and artifacts, and runs independent behavior assertions plus the workspace's tests. Exact fixture test contents must survive; additional tests are permitted. Inspect the transcript and mission brief before accepting a result. An artifact pass alone is not a verified mission.
+The runner freezes skill and fixture snapshots, stages independent workspaces, supplies the prompt on stdin, preserves native output and artifacts, and runs independent behavior assertions plus the workspace's tests. The original tests must remain intact. The runner checks Bun's JUnit report for passing assertions at the original fixture cases' names and line locations, adjusted for text added before the fixture. Additional tests are permitted. This check assumes the bundled fixtures use top-level, double-quoted test names. Keep the report private because it can include the machine name.
+
+A missing or empty mission brief, missing test file, failed check or verification timeout fails the artifact and appears in `verificationIssues`. Missing or malformed normalized usage leaves the host run unsuccessful and the measurements unknown. Keep the attempt in the comparison. Inspect the transcript and mission brief before accepting a result. An artifact pass alone is not a verified mission.
 
 The checked-in fixtures carry a `.fixture` suffix on test files so deliberate failures are not part of the repository test suite. The runner materializes their ordinary test filenames inside each workspace.
 
@@ -41,7 +37,9 @@ A configuration contains:
 | `command` | Executable and arguments as an array. The task arrives on stdin. |
 | `versionCommand` | Executable and arguments that identify the harness version. |
 
-For example, a configured Claude CLI can use `["claude", "--print", "--output-format", "stream-json", "--verbose"]`. Keep private launchers and authentication details in local configuration. Before sharing results, redact those details and identify the redactions while preserving measurement settings and outcomes. The runner records the supplied configuration; it does not redact it automatically. Use the permissions and authentication appropriate to that environment. The runner does not disable host safeguards or install dependencies.
+For example, a configured Claude CLI can use `["claude", "--print", "--output-format", "stream-json", "--verbose"]`. Authenticate through a harness-managed credential channel inaccessible to model-edited code. Keep secrets out of the JSON file, command arguments, version output and settings.
+
+The `configuration` in `results.json` contains only `harness`, `model`, `settings` and `format`. Summaries use the records and ignore any saved launch commands. Review results, transcripts and diagnostics before sharing. Host output and provider usage can contain sensitive information. The runner does not detect arbitrary secrets, disable host safeguards or install dependencies.
 
 Any other harness can emit a normalized JSON object through a wrapper. The wrapper must invoke that harness and report its actual usage. It must not derive token counts from file sizes or present the configured model as an observed model.
 

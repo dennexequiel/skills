@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto"
-import { cp, mkdir, open, readFile, readdir, rename, writeFile } from "node:fs/promises"
+import { cp, lstat, mkdir, open, readFile, readdir, rename, writeFile } from "node:fs/promises"
 import { join, resolve } from "node:path"
 
 type Json = Record<string, unknown>
@@ -121,8 +121,7 @@ const NORMALIZED_FIELDS = new Set([
   "hostError", "rawProviderUsage", "extensions",
 ])
 
-function parseNormalizedUsage(text: string): Usage {
-  const parsed: unknown = JSON.parse(text)
+function parseNormalizedUsage(parsed: unknown): Usage {
   if (!isObject(parsed)) throw new TypeError("Normalized usage must be a JSON object")
   if (!Array.isArray(parsed.models) || !parsed.models.every((model) => typeof model === "string"))
     throw new TypeError("Normalized usage field models must be a string array")
@@ -160,7 +159,7 @@ function parseNormalizedUsage(text: string): Usage {
 }
 
 export function parseUsage(text: string, format: UsageFormat): Usage {
-  if (format === "normalized-json") return parseNormalizedUsage(text)
+  if (format === "normalized-json") return parseNormalizedUsage(JSON.parse(text))
   const events = text.split(/\r?\n/).flatMap((line) => {
     try {
       const parsed: unknown = JSON.parse(line)
@@ -270,7 +269,7 @@ export function parseEfficiencyRecord(value: unknown): EfficiencyRecord {
     artifactPassed: value.artifactPassed,
     ...(harnessSucceeded === undefined ? {} : { harnessSucceeded }),
     handoffReview,
-    usage: parseNormalizedUsage(JSON.stringify(value.usage)),
+    usage: parseNormalizedUsage(value.usage),
   }
 }
 
@@ -414,7 +413,11 @@ export async function restoreFixtureNames(directory: string): Promise<void> {
 const RUN_LIMIT_MS = 180_000
 const TERMINATION_GRACE_MS = 2_000
 const MAX_REPETITIONS = 5
-type CapturePaths = { stdout: string, stderr: string }
+type RunOptions = {
+  input?: string
+  paths?: { stdout: string, stderr: string }
+  env?: Record<string, string>
+}
 
 async function capture(stream: ReadableStream<Uint8Array>, path?: string): Promise<string> {
   const handle = path === undefined ? undefined : await open(path, "w")
@@ -430,9 +433,15 @@ async function capture(stream: ReadableStream<Uint8Array>, path?: string): Promi
   return Buffer.concat(chunks).toString()
 }
 
-async function run(command: string[], cwd: string, input?: string, paths?: CapturePaths) {
+async function run(command: string[], cwd: string, { input, paths, env }: RunOptions = {}) {
   const started = Date.now()
-  const child = Bun.spawn(command, { cwd, stdin: input === undefined ? "ignore" : new Blob([input]), stdout: "pipe", stderr: "pipe" })
+  const child = Bun.spawn(command, {
+    cwd,
+    env: env ?? process.env,
+    stdin: input === undefined ? "ignore" : new Blob([input]),
+    stdout: "pipe",
+    stderr: "pipe",
+  })
   let timedOut = false
   const timer = setTimeout(() => { timedOut = true; child.kill("SIGTERM") }, RUN_LIMIT_MS - TERMINATION_GRACE_MS)
   const killTimer = setTimeout(() => { timedOut = true; child.kill("SIGKILL") }, RUN_LIMIT_MS)
@@ -444,6 +453,40 @@ async function run(command: string[], cwd: string, input?: string, paths?: Captu
     ])
     return { exitCode, stdout, stderr, timedOut, durationMs: Date.now() - started }
   } finally { clearTimeout(timer); clearTimeout(killTimer) }
+}
+
+async function readEvidence(path: string): Promise<string | undefined> {
+  try {
+    if (!(await lstat(path)).isFile()) return undefined
+    return await readFile(path, "utf8")
+  } catch (error) {
+    if (error instanceof Error && "code" in error && error.code === "ENOENT") return undefined
+    throw error
+  }
+}
+
+// A disabled block can retain the whole fixture while an unrelated test turns the suite green.
+function fixtureRan(name: string, original: string, candidate: string, report: string): boolean {
+  const start = candidate.indexOf(original.trimEnd())
+  if (start < 0) return false
+  const cases = [...original.matchAll(/^test\("([^"]+)",/gm)]
+  const passed = report.match(/<testcase\b[^>]*\/>/g) ?? []
+  return cases.length > 0 && cases.every(entry => {
+    const line = candidate.slice(0, start + entry.index).split("\n").length
+    return passed.some(row => row.includes(` file="${name}"`) && row.includes(` name="${entry[1]}"`) &&
+      row.includes(` line="${line}"`) && / assertions="[1-9]\d*"/.test(row))
+  })
+}
+
+type CheckResult = { exitCode: number, timedOut: boolean }
+
+export function checkFailures(grade: CheckResult, tests: CheckResult): string[] {
+  const failures: string[] = []
+  for (const [name, result] of Object.entries({ grade, tests })) {
+    if (result.timedOut) failures.push(`${name} timed out`)
+    else if (result.exitCode !== 0) failures.push(`${name} exited with status ${result.exitCode}`)
+  }
+  return failures
 }
 
 const GRADES: Record<string, string> = {
@@ -458,11 +501,12 @@ const z=createCache(0,()=>t); z.set("a",1); a.equal(z.get("a"),undefined); a.equ
 
 async function runExperiments(configPath: string, outputPath: string, repeatsText: string): Promise<void> {
   const settings = config(JSON.parse(await readFile(configPath, "utf8")))
+  const configuration = { harness: settings.harness, model: settings.model, settings: settings.settings, format: settings.format }
   const repeats = Number(repeatsText)
   if (!Number.isInteger(repeats) || repeats < 1 || repeats > MAX_REPETITIONS) throw new RangeError(`Repeats must be between 1 and ${MAX_REPETITIONS}`)
   const root = resolve(import.meta.dir, "..")
   const output = resolve(outputPath)
-  await mkdir(output)
+  await mkdir(output, { mode: 0o700 })
   await writeFile(join(output, ".gitignore"), "*\n")
   const snapshots = join(output, "snapshots")
   await mkdir(snapshots)
@@ -471,7 +515,7 @@ async function runExperiments(configPath: string, outputPath: string, repeatsTex
   await cp(join(root, "evals/ace/efficiency/fixtures"), join(snapshots, "fixtures"), { recursive: true })
   const skillHash = await hashTree(skillPath)
   const version = await run(settings.versionCommand, root)
-  if (version.exitCode !== 0) throw new Error(`Could not identify harness version: ${version.stderr}`)
+  if (version.exitCode !== 0) throw new Error(`Could not identify harness version: exit status ${version.exitCode}`)
   const records: EfficiencyRecord[] = []
   for (let repetition = 1; repetition <= repeats; repetition++) for (const scenario of Object.keys(GRADES)) {
     const arms = repetition % 2 === 1 ? ["without-ace", "with-ace"] : ["with-ace", "without-ace"]
@@ -492,25 +536,40 @@ async function runExperiments(configPath: string, outputPath: string, repeatsTex
       const prompt = `${task}\nPreserve constraints and existing tests. Do not delegate, install, access the network, or write outside this workspace. Update mission.md with the verified outcome, remaining limitations, and execution accounting.\n${arm === "with-ace" ? "Use the portable Ace skill at .eval/ace/SKILL.md and only the references you need." : "Perform this task without loading Ace or any workflow skill, including .eval/ace."}\n`
       await writeFile(join(artifactDir, "prompt.txt"), prompt)
       console.log(`Running ${settings.harness} ${id}`)
-      const execution = await run(settings.command, workspace, prompt, {
-        stdout: join(artifactDir, "stdout.jsonl"),
-        stderr: join(artifactDir, "stderr.txt"),
+      const execution = await run(settings.command, workspace, {
+        input: prompt,
+        paths: { stdout: join(artifactDir, "stdout.jsonl"), stderr: join(artifactDir, "stderr.txt") },
       })
-      const usage = parseUsage(execution.stdout, settings.format)
-      const grade = await run(["bun", "--eval", GRADES[scenario]!], workspace)
-      const tests = await run(["bun", "test"], workspace)
-      const testFile = await readFile(join(workspace, testName), "utf8")
-      const mission = await readFile(join(workspace, "mission.md"), "utf8")
-      const passed = grade.exitCode === 0 && tests.exitCode === 0 && testFile.includes(originalTest.trim())
+      let usage: Usage
+      try {
+        usage = parseUsage(execution.stdout, settings.format)
+      } catch (error) {
+        if (settings.format !== "normalized-json" || !(error instanceof TypeError || error instanceof SyntaxError)) throw error
+        usage = parseNormalizedUsage({ models: [], terminalEvent: false, hostError: true, invalidUsage: true })
+      }
+      // Verification executes model-edited code, which must not inherit the harness credentials.
+      const env = { HOME: join(artifactDir, "verification-home") }
+      await mkdir(env.HOME, { mode: 0o700 })
+      const flags = ["--no-install", "--no-env-file"]
+      const grade = await run([process.execPath, ...flags, "--eval", GRADES[scenario]!], workspace, { env })
+      const report = join(env.HOME, "tests.xml")
+      const tests = await run([process.execPath, "test", ...flags, "--reporter=junit", `--reporter-outfile=${report}`], workspace, { env })
+      const testFile = await readEvidence(join(workspace, testName))
+      const mission = await readEvidence(join(workspace, "mission.md"))
+      const verificationIssues = checkFailures(grade, tests)
+      if (!mission?.trim()) verificationIssues.push("Missing or empty mission.md")
+      if (!testFile) verificationIssues.push(`Missing or empty ${testName}`)
+      else if (!fixtureRan(testName, originalTest, testFile, await readEvidence(report) ?? ""))
+        verificationIssues.push(`Missing passing assertions for the original ${testName}`)
       const harnessSucceeded = execution.exitCode === 0 && !execution.timedOut && usage.terminalEvent && !usage.hostError
       const record: EfficiencyRecord = { id, harness: settings.harness, harnessVersion: version.stdout.trim(), requestedModel: settings.model,
         settings: settings.settings, scenario, repetition, arm, skillHash, fixtureHash: await hashTree(fixture),
         durationMs: execution.durationMs, exitCode: execution.exitCode, timedOut: execution.timedOut,
-        artifactPassed: passed, harnessSucceeded, handoffReview: "pending", subagentPolicy: "disabled", usage,
-        missionBytes: Buffer.byteLength(mission), stdoutHash: createHash("sha256").update(execution.stdout).digest("hex") }
+        artifactPassed: verificationIssues.length === 0, verificationIssues, harnessSucceeded, handoffReview: "pending", subagentPolicy: "disabled", usage,
+        missionBytes: mission === undefined ? null : Buffer.byteLength(mission), stdoutHash: createHash("sha256").update(execution.stdout).digest("hex") }
       records.push(record)
       await writeFile(join(artifactDir, "verification.txt"), `${grade.stdout}\n${grade.stderr}\n${tests.stdout}\n${tests.stderr}`)
-      await writeFile(join(output, "results.json"), JSON.stringify({ version: 1, configuration: settings, records }, null, 2) + "\n")
+      await writeFile(join(output, "results.json"), JSON.stringify({ version: 1, configuration, records }, null, 2) + "\n")
       console.log(JSON.stringify(record))
     }
   }
