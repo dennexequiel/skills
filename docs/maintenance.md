@@ -18,7 +18,9 @@ Use one status:
 
 Keep the installation path and command name intact when deprecating a skill. Use its summary to tell existing users what still works and where to start new work.
 
-The [README](../README.md#skills) and [discovery catalog](../catalog.json) list stable and experimental skills. The README links to [deprecated skills](deprecated-skills.md) when any exist. Keep individual deprecated skill names, commands and paths out of root files, including the descriptions of active skills.
+The [README](../README.md#skills) and [discovery catalog](../catalog.json) list stable and experimental skills. The README links to [deprecated skills](deprecated-skills.md) when any exist. Keep deprecated skill names, commands, and paths out of root files except for the `hidden` list in [skills.sh.json](../skills.sh.json).
+
+List each active skill in one directory group. Put deprecated install names in `hidden` and map renamed skills directly to their active names in `redirects`. [Skills.sh](https://www.skills.sh/docs/customize) reads the configuration from the default branch after a CLI install with telemetry enabled. The public page can take time to refresh.
 
 The [deprecated catalog](deprecated-skills.json) uses the same JSON schema and repository-relative paths as the discovery catalog. Tools that need the full inventory can combine the two `skills` arrays from the same release. Skill discovery, command support and automatic execution are distinct capabilities. Document each separately in the [compatibility guide](compatibility.md). Installers that scan skill directories can still list deprecated skills.
 

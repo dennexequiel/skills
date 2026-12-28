@@ -1,0 +1,21 @@
+{
+  "$schema": "https://skills.sh/schemas/skills.sh.schema.json",
+  "groupings": [
+    {
+      "title": "Presentations and documentation",
+      "skills": ["prep-that-deck", "prep-that-doc"]
+    },
+    {
+      "title": "Interface design",
+      "skills": ["prep-that-flow", "make-that-tangible"]
+    },
+    {
+      "title": "Verification",
+      "skills": ["check-that-work"]
+    }
+  ],
+  "hidden": ["ace"],
+  "redirects": {
+    "prep-that-slide": "prep-that-deck"
+  }
+}

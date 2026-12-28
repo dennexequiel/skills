@@ -6,6 +6,7 @@ import { resolve } from "node:path"
 import catalog from "../catalog.json"
 import deprecatedCatalog from "../docs/deprecated-skills.json"
 import { loadSkills } from "../scripts/skill-data"
+import directory from "../skills.sh.json"
 
 const ROOT = resolve(import.meta.dir, "..")
 const VERSION_MANIFESTS = ["package.json", ".claude-plugin/plugin.json"]
@@ -54,7 +55,13 @@ async function rootMentions(root: string, names: string[]): Promise<string[]> {
   const terms = [...new Set(names.map(skillWords))]
   const matches = await Promise.all(entries.map(async entry => {
     const path = resolve(root, entry)
-    const text = (await lstat(path)).isFile() ? await readFile(path, "utf8") : ""
+    let text = (await lstat(path)).isFile() ? await readFile(path, "utf8") : ""
+    if (entry === "skills.sh.json") {
+      // The directory requires exact slugs to hide deprecated skills.
+      const config = requireObject(JSON.parse(text), entry)
+      delete config.hidden
+      text = JSON.stringify(config)
+    }
     const filename = skillWords(entry)
     const parts = filename.replaceAll("-", " ")
     const content = skillWords(text)
@@ -164,10 +171,35 @@ describe("Repository invariants", () => {
     for (const name of deprecated) expect(migration).toContain(`<code>--skill ${name}</code>`)
   })
 
-  test("keeps deprecated skill names out of published root entries and top-level text", async () => {
+  test("groups each active skill once on skills.sh and hides deprecated skills", () => {
+    const listed = directory.groupings.flatMap(group => group.skills)
+    expect(listed.sort()).toEqual(catalog.skills.map(skill => skill.name).sort())
+    expect([...directory.hidden].sort()).toEqual(deprecatedCatalog.skills.map(skill => skill.name).sort())
+    expect(directory.redirects["prep-that-slide"]).toBe("prep-that-deck")
+    for (const [source, target] of Object.entries(directory.redirects)) {
+      expect(listed).not.toContain(source)
+      expect(listed).toContain(target)
+    }
+  })
+
+  test("keeps deprecated skill names out of public root content", async () => {
     const deprecated = (await loadSkills()).filter(skill => skill.status === "deprecated")
     const names = deprecated.flatMap(skill => [skill.name, skill.displayName])
     expect(await rootMentions(ROOT, names)).toEqual([])
+  })
+
+  test("only excludes the skills.sh hidden list when checking for deprecated names", async () => {
+    const root = await mkdtemp(resolve(tmpdir(), "skills-directory-"))
+    try {
+      const path = resolve(root, "skills.sh.json")
+      await writeFile(path, JSON.stringify({ hidden: ["sample"] }))
+      expect(await rootMentions(root, ["sample"])).toEqual([])
+      const groupings = [{ title: "Sample", skills: ["current"] }]
+      await writeFile(path, JSON.stringify({ hidden: ["sample"], groupings }))
+      expect(await rootMentions(root, ["sample"])).toEqual(["skills.sh.json mentions sample"])
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
   })
 
   test("checks source archives without treating a longer skill name as a deprecated command", async () => {
