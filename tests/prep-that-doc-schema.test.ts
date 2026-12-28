@@ -91,6 +91,13 @@ describe("Prep That Doc published schemas", () => {
     expect(conforms({ ...result, findings: [{ ...finding, autofix: "automatic" }] }, outputSchema)).toBe(false)
   })
 
+  test("accepts optional unchecked link locations and rejects invalid coordinates", () => {
+    const document = scanDocument({ file: "guide.md", source: "[Plan](../plan.md)", profile: "generic", config: DEFAULT_CONFIG })
+    expect(document.uncheckedLinks).toEqual([{ line: 1, column: 1 }])
+    expect(conforms(buildResult([document]), outputSchema)).toBe(true)
+    expect(conforms(buildResult([{ ...document, uncheckedLinks: [{ line: 0, column: 1 }] }]), outputSchema)).toBe(false)
+  })
+
   test("configuration schema and parser agree on supported options", () => {
     for (const profile of PROFILES) {
       const config = { version: 1, defaultProfile: profile, houseStyle: { allowCurlyQuotes: true } }

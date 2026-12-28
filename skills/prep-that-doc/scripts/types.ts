@@ -37,6 +37,7 @@ export type DocumentResult = {
   file: string
   profile: ResolvedProfile
   skipped?: { reason: string }
+  uncheckedLinks?: Location[]
   findings: Finding[]
 }
 

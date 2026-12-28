@@ -1,5 +1,5 @@
-import { readFile, stat } from "node:fs/promises"
-import { relative, resolve, sep } from "node:path"
+import { closeSync, constants, fstatSync, lstatSync, openSync, readFileSync, statSync, type Stats } from "node:fs"
+import { isAbsolute, join, relative, resolve, sep } from "node:path"
 import { spawn } from "node:child_process"
 
 export class InputError extends Error {
@@ -11,9 +11,44 @@ export class InputError extends Error {
 
 export type SourceInput = { file: string; absoluteFile?: string; source: string }
 
+function inside(root: string, path: string): boolean {
+  const name = relative(root, path)
+  return name !== ".." && !name.startsWith(`..${sep}`) && !isAbsolute(name)
+}
+
+export function inspectPath(root: string, path: string): Stats | "unchecked" | "missing" {
+  if (!inside(root, path)) return "unchecked"
+  // Checking only the leaf would follow symlinks in its parent directories.
+  let current = root
+  for (const part of relative(root, path).split(sep)) {
+    current = join(current, part)
+    const entry = lstatSync(current, { throwIfNoEntry: false })
+    if (!entry) return "missing"
+    if (entry.isSymbolicLink()) return "unchecked"
+    if (current === path) return entry
+    if (!entry.isDirectory()) return "missing"
+  }
+  return "unchecked"
+}
+
+export function readRegularFile(path: string, root?: string): Buffer {
+  const entry = root ? inspectPath(root, path) : statSync(path)
+  if (typeof entry === "string" || !entry.isFile()) throw new InputError("Expected a regular file in scope.")
+  const fd = openSync(path, constants.O_RDONLY | constants.O_NONBLOCK | (root ? constants.O_NOFOLLOW : 0))
+  try {
+    const opened = fstatSync(fd)
+    if (!opened.isFile() || opened.dev !== entry.dev || opened.ino !== entry.ino) {
+      throw new InputError("The file changed during discovery.")
+    }
+    return readFileSync(fd)
+  } finally {
+    closeSync(fd)
+  }
+}
+
 export async function runGit(cwd: string, args: string[]): Promise<Buffer> {
   return new Promise((resolveResult, reject) => {
-    const child = spawn("git", args, { cwd, stdio: ["ignore", "pipe", "pipe"] })
+    const child = spawn("git", ["-c", "core.fsmonitor=false", ...args], { cwd, stdio: ["ignore", "pipe", "pipe"] })
     const output: Buffer[] = []
     const errors: Buffer[] = []
     child.stdout.on("data", (chunk: Buffer) => output.push(chunk))
@@ -28,7 +63,9 @@ export async function runGit(cwd: string, args: string[]): Promise<Buffer> {
 
 export async function repositoryRoot(cwd: string): Promise<string | undefined> {
   try {
-    return (await runGit(cwd, ["rev-parse", "--show-toplevel"])).toString("utf8").trim() || undefined
+    const root = (await runGit(cwd, ["rev-parse", "--show-toplevel"])).toString("utf8").replace(/\n$/, "")
+    if (!isAbsolute(root) || !inside(root, cwd)) throw new InputError("Git repository root must contain the working directory.")
+    return root
   } catch (error) {
     if (error instanceof InputError && /not a git repository/i.test(error.message)) return undefined
     if (error instanceof InputError && error.cause instanceof Error && "code" in error.cause && error.cause.code === "ENOENT") return undefined
@@ -68,13 +105,14 @@ function ignoredChangedPath(path: string): boolean {
 
 export async function changedPaths(root: string, base?: string): Promise<string[]> {
   const batches: Buffer[] = []
+  const diff = ["diff", "--no-ext-diff", "--no-textconv", "--ignore-submodules=all", "--name-status", "-z", "-M"]
   if (base) {
     const mergeBase = (await runGit(root, ["merge-base", "--end-of-options", base, "HEAD"])).toString("utf8").trim()
-    batches.push(await runGit(root, ["diff", "--name-status", "-z", "-M", mergeBase, "HEAD"]))
+    batches.push(await runGit(root, [...diff, mergeBase, "HEAD"]))
   }
   batches.push(
-    await runGit(root, ["diff", "--name-status", "-z", "-M"]),
-    await runGit(root, ["diff", "--cached", "--name-status", "-z", "-M"]),
+    await runGit(root, diff),
+    await runGit(root, [...diff, "--cached"]),
     await runGit(root, ["ls-files", "--others", "--exclude-standard", "-z"]),
   )
   const names = new Set<string>()
@@ -85,7 +123,9 @@ export async function changedPaths(root: string, base?: string): Promise<string[
   const existing: string[] = []
   for (const path of names) {
     try {
-      if ((await stat(resolve(root, path))).isFile()) existing.push(path)
+      if (isAbsolute(path)) continue
+      const entry = inspectPath(root, resolve(root, path))
+      if (typeof entry !== "string" && entry.isFile()) existing.push(path)
     } catch (error) {
       if (!(error instanceof Error && "code" in error && error.code === "ENOENT")) {
         throw new InputError(`Cannot inspect changed file ${path}: ${error instanceof Error ? error.message : String(error)}`, error)
@@ -95,7 +135,7 @@ export async function changedPaths(root: string, base?: string): Promise<string[
   return existing.sort()
 }
 
-export async function readSources(cwd: string, paths: string[], stdin?: string): Promise<SourceInput[]> {
+export async function readSources(cwd: string, paths: string[], stdin?: string, discovered = false): Promise<SourceInput[]> {
   if (stdin !== undefined) return [{ file: "<stdin>", source: stdin }]
   const sources: SourceInput[] = []
   const seen = new Set<string>()
@@ -105,7 +145,7 @@ export async function readSources(cwd: string, paths: string[], stdin?: string):
     seen.add(absoluteFile)
     let bytes: Buffer
     try {
-      bytes = await readFile(absoluteFile)
+      bytes = readRegularFile(absoluteFile, discovered ? cwd : undefined)
     } catch (error) {
       throw new InputError(`Cannot read ${path}: ${error instanceof Error ? error.message : String(error)}`)
     }

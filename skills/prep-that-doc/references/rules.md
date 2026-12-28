@@ -74,7 +74,7 @@ Detection: A table row contains nonempty cells beyond the header width. Unescape
 
 A literal local Markdown link target does not exist.
 
-Detection: Resolve literal local link destinations relative to the containing document and check existence.
+Detection: Check relative local links inside the scan root. Report unchecked locations separately for absolute paths, escapes, symlinks and inaccessible targets.
 
 ## section-missing
 
