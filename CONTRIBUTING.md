@@ -46,7 +46,7 @@ Before a commit or push, inspect the files being published, including image cont
 
 1. Keep the canonical path at `skills/<name>/SKILL.md`.
 2. Include Agent Skills fields `name` and `description`, set `license: MIT`, and add repository catalog metadata for `display-name`, `summary`, `status`, and `areas`.
-3. Use an `experimental`, `stable`, or `deprecated` status. Write areas as unique, comma-separated kebab-case values.
+3. Use an `experimental`, `stable`, or `deprecated` status. Write areas as unique, comma-separated kebab-case values. The README shows these areas as tags. Use `interface` first for user interface (UI) skills, followed by specific topics such as `interaction-design`. The catalog keeps each original value.
 4. Add `skills/<name>/README.md` with `Install`, `Use`, `Compatibility`, and `Limitations` sections.
 5. Bundle a copy of the root `LICENSE` and keep runtime resources inside the skill directory with direct links from `SKILL.md`.
 6. Add positive, negative, and ambiguous trigger cases under `evals/<name>/triggers.json`.

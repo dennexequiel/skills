@@ -4,6 +4,7 @@ import { createHash } from "node:crypto"
 import { cp, mkdtemp, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join, resolve } from "node:path"
+import catalog from "../catalog.json"
 import record from "../evals/prep-that-flow/results/task-reviews.json"
 
 const root = resolve(import.meta.dir, "..")
@@ -28,6 +29,14 @@ async function verify(measurements: unknown, ...args: string[]) {
 }
 
 describe("Prep That Flow review evidence", () => {
+  test("publishes the evaluated UI flow skill at its stable install path", () => {
+    expect(catalog.skills.find(skill => skill.name === "prep-that-flow")).toMatchObject({
+      path: "skills/prep-that-flow",
+      status: "stable",
+      areas: expect.arrayContaining(["interface", "interaction-design"]),
+    })
+  })
+
   test("replays both recorded inputs outside the repository without Git history", async () => {
     const [initial, followUp] = await Promise.all([
       verify(record, "--print-initial"),

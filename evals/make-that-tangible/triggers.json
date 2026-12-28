@@ -1,0 +1,36 @@
+{
+  "skill": "make-that-tangible",
+  "version": 1,
+  "positive": [
+    "Use $make-that-tangible to check whether a tab helps people keep their place among open reports.",
+    "Use Make That Tangible to compare a desk tray with a simple list for unfinished forms.",
+    "Would soft skeuomorphism help readers understand what happens when they pin a passage?",
+    "Try a physical metaphor for our audio player's loop boundaries. Compare it with plain start and end fields.",
+    "Design a soft skeuomorphic control for picking a paint sample that stays linked to the source color.",
+    "Use a physical metaphor to make the difference between queuing and delivering a message clear."
+  ],
+  "negative": [
+    "Make our homepage look cleaner and more inviting.",
+    "Review the full task of editing a quote, switching accounts and resuming the draft.",
+    "Apply neumorphic highlights and inset shadows to these buttons. Keep every interaction unchanged.",
+    "Adjust the duration of the card flip to 180 ms.",
+    "Draw a paper ticket illustration for the poster.",
+    "Find out why the database creates two records when a form is submitted twice.",
+    "Keep the existing folders and tags. Improve the keyboard shortcuts for moving items.",
+    "Write a glossary entry defining soft skeuomorphism for designers."
+  ],
+  "ambiguous": [
+    {
+      "prompt": "Can the upload panel feel more tactile?",
+      "expected": "Do not activate on tactile language alone. Check whether this concerns haptics, styling or a specific physical analogy."
+    },
+    {
+      "prompt": "That old tape deck in the reference is great. Can you make playback clearer?",
+      "expected": "Keep the ordinary playback review unless the user asks to borrow the deck's behavior for the controls."
+    },
+    {
+      "prompt": "The current stamp is misleading. Can you check when approval actually happens?",
+      "expected": "Investigate the state transition. An existing object on screen does not request a physical metaphor."
+    }
+  ]
+}

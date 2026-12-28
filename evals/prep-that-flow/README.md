@@ -16,6 +16,17 @@ Run `node evals/prep-that-flow/verify-reviews.mjs` to check the recorded review 
 4. Score each expectation against observable evidence. Record misses and anti-patterns independently. An unavailable device or unobservable external effect stays unverified. A proposed check is evidence of a review recommendation only.
 5. Record the host, model, source snapshot and limits of the exercise. Report every trial, including failures. Keep private material out of published artifacts.
 
+## Check The Interactive Prototype
+
+Use the [booking case](evals.json) with two fictional workshops named Letterpress on different dates. Ask for an interactive web prototype with search and a simulated service that accepts the first reservation but drops its reply. Keep the checks below out of the agent's prompt.
+
+1. Search by title using only the keyboard. If Enter moves focus to a match, hold it briefly. The same press must not also open the match or submit a reservation.
+2. Open a result and go Back without editing. Check the query, list position and focus on the opening control. Compare a fresh link with no list history.
+3. Reserve the first date. Press twice, then open the second date while confirmation is pending. Check the original request's status. Confirm that only the first date shows a reservation.
+4. Reopen the list and reload. Compare the interface, saved state and simulated service records. Expect one write for the first date and none for the second. Repeat at a narrow width and with reduced motion.
+
+A browser exercise covers the tested prototype. It cannot establish real booking behavior, native accessibility or user comprehension.
+
 ## Replay The Comparison
 
 Use a source checkout of this revision. The [measurement record](results/task-reviews.json) contains literal edits for reconstructing the two historical inputs. The verifier checks their SHA-256 hashes before printing either one. Both commands are read-only and work offline.

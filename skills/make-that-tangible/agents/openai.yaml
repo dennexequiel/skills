@@ -1,0 +1,6 @@
+interface:
+  display_name: "Make That Tangible"
+  short_description: "Compare a physical cue with a plain interface control"
+  default_prompt: "Use $make-that-tangible to compare a physical cue with a plain control for this interaction and recommend the clearer option."
+policy:
+  allow_implicit_invocation: false
