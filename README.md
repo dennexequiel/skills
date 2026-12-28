@@ -6,7 +6,7 @@ A growing collection of portable skills for AI agents, with example prompts and 
 
 ## Skills
 
-You can [install a single skill](#install-a-skill) or use the [Claude Code plugin](docs/installation.md#install-the-claude-code-plugin) for the whole collection. Open a skill below for examples, requirements and limitations.
+You can [install a single skill](#install-a-skill) or use the [Claude Code plugin](docs/installation.md#install-the-claude-code-plugin) for the whole collection. Open a skill below for its requirements and limitations.
 
 <!-- catalog:start -->
 | Skill | Tags | What it does | Install name | Status |
@@ -38,43 +38,13 @@ To skip the skill picker, pass an install name to `--skill`. For example, this c
 npx skills add dennexequiel/skills --skill check-that-work
 ```
 
-Run `npx skills list` to confirm the skill appears in your project. Start a new session with your agent and try an [example](#examples).
+Run `npx skills list` to confirm the skill appears in your project. Start a new session to try the [Check That Work example](examples/README.md#check-that-work).
 
 For a global install or a specific agent, see [installation options](docs/installation.md). The [compatibility guide](docs/compatibility.md) lists supported commands and what each agent can do.
 
 ## Examples
 
-Suppose a team is adding saved drafts to a form. Each request below includes a way to judge the answer.
-
-### Design the flow
-
-> Use prep-that-flow to review two quick saves. I change the address twice. The first save finishes last.
-
-The second address should stay visible. If the server can apply writes out of order, reopen the draft to check which address survived before showing "Saved".
-
-### Clarify a control
-
-> Use make-that-tangible to compare a bookmark with a plain "Save draft" button.
-
-Give both controls the same label. Ask people what they expect to find when they return. If the bookmark suggests that only the page position survives, leave it out.
-
-### Check the implementation
-
-> Use check-that-work to verify that my answers survive a refresh. Review only.
-
-A test that checks for a "Saved" message leaves recovery unverified. A useful check reloads the page and compares the answers with the saved values.
-
-### Review the instructions
-
-> Use prep-that-doc to review our recovery guide. It says to close the form, then check whether the last change synced.
-
-The warning comes too late. The reader needs a way to check for unsaved work while the form is still open.
-
-### Prepare a presentation
-
-> Use prep-that-deck to brief the product team. Six of eight participants saw "Saved". We never asked them to reopen the draft.
-
-"Six people saw confirmation" is supported. "Six people recovered their work" would need a different test. Put that gap on the evidence slide and ask the team to test reopening.
+[Browse the example prompts](examples/README.md). Each one includes sample input and a way to check the answer. You can try them without sharing project files.
 
 ## Contributing
 

@@ -30,7 +30,7 @@ Use `--global` for all your projects. This example installs Prep That Doc for Cl
 npx skills add dennexequiel/skills --skill prep-that-doc --agent claude-code --global --yes
 ```
 
-Run `npx skills list --global` to confirm the skill is available across projects. Start a new session and try one of the [example requests](../README.md#examples).
+Run `npx skills list --global` to confirm the skill is available across projects. Start a new session and try the [Prep That Doc example](../examples/README.md#prep-that-doc).
 
 ## Install the Claude Code plugin
 
