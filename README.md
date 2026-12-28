@@ -9,15 +9,18 @@ A growing collection of portable skills for AI agents, with example prompts and 
 You can [install a single skill](#install-a-skill) or use the [Claude Code plugin](docs/installation.md#install-the-claude-code-plugin) for the whole collection. Open a skill below for examples, requirements and limitations.
 
 <!-- catalog:start -->
-| Skill | What it does | Install name | Status |
-| --- | --- | --- | --- |
-| [Check That Work](skills/check-that-work/) | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. | `check-that-work` | experimental |
-| [Prep That Deck](skills/prep-that-deck/) | Create, review or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides. | `prep-that-deck` | experimental |
-| [Prep That Doc](skills/prep-that-doc/) | Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links. | `prep-that-doc` | stable |
-| [Prep That Flow](skills/prep-that-flow/) | Design and verify how people start, repeat, interrupt and resume tasks across screens and devices. | `prep-that-flow` | experimental |
+| Skill | Tags | What it does | Install name | Status |
+| --- | --- | --- | --- | --- |
+| [Check That Work](skills/check-that-work/) | Workflow · Verification | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. | `check-that-work` | experimental |
+| [Make That Tangible](skills/make-that-tangible/) | UI · Visual design · Soft skeuomorphism | Compare a familiar physical cue with a plain control. Keep it only when it helps people predict or understand an action. | `make-that-tangible` | experimental |
+| [Prep That Deck](skills/prep-that-deck/) | Presentations · Documents · Design | Create, review or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides. | `prep-that-deck` | experimental |
+| [Prep That Doc](skills/prep-that-doc/) | Documentation · Writing | Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links. | `prep-that-doc` | stable |
+| [Prep That Flow](skills/prep-that-flow/) | UI · Interaction design · Usability | Design, review or prototype UI flows. Simplify repeated actions and help people pick up where they left off. | `prep-that-flow` | stable |
 
 The installer also lists [deprecated skills](docs/deprecated-skills.md). Their commands still work. The guide explains what to use for new work.
 <!-- catalog:end -->
+
+For user interface (UI) work, choose [Prep That Flow](skills/prep-that-flow/) when someone gets stuck or loses their place during a task. Ask for [Make That Tangible](skills/make-that-tangible/) by name to explore whether a familiar physical cue makes one action clearer. You can use either skill on its own.
 
 ## Install a skill
 
@@ -41,21 +44,31 @@ For a global install or a specific agent, see [installation options](docs/instal
 
 ## Examples
 
-Suppose you're adding saved drafts to a form. Pick the request that fits your task and give your agent the files or notes it needs. Each example uses one skill.
+Suppose a team is adding saved drafts to a form. Each request below includes a way to judge the answer.
 
 ### Design the flow
 
-> Use prep-that-flow to design how someone saves a draft on their phone and comes back to it. Show what they see if the connection drops during the save.
+> Use prep-that-flow to review two quick saves. I change the address twice. The first save finishes last.
+
+The second address should stay visible. If the server can apply writes out of order, reopen the draft to check which address survived before showing "Saved".
+
+### Clarify a control
+
+> Use make-that-tangible to compare a bookmark with a plain "Save draft" button.
+
+Give both controls the same label. Ask people what they expect to find when they return. If the bookmark suggests that only the page position survives, leave it out.
 
 ### Check the implementation
 
-> Use check-that-work to verify that a saved draft survives a page refresh on this branch. Run the relevant tests and tell me what they prove. Leave the code unchanged.
+> Use check-that-work to verify that my answers survive a refresh. Review only.
 
-If a test only checks for the "Saved" message, the review should flag the refresh as unverified. To check that the draft survived, reload the page and compare the answers with what you saved.
+A test that checks for a "Saved" message leaves recovery unverified. A useful check reloads the page and compares the answers with the saved values.
 
 ### Review the instructions
 
-> Use prep-that-doc to review the draft recovery section of our help guide. Can a returning user find the draft and tell which changes were saved? Flag missing steps without editing the file.
+> Use prep-that-doc to review our recovery guide. It says to close the form, then check whether the last change synced.
+
+The warning comes too late. The reader needs a way to check for unsaved work while the form is still open.
 
 ### Prepare a presentation
 

@@ -27,12 +27,20 @@ function catalogJson(skills: typeof entries): string {
   return `${JSON.stringify({ schemaVersion: CATALOG_SCHEMA_VERSION, skills }, null, 2)}\n`
 }
 
+function tagLabel(area: string): string {
+  if (area === "interface") return "UI"
+  return area.charAt(0).toUpperCase() + area.slice(1).replaceAll("-", " ")
+}
+
 const section = [START_MARKER]
 if (active.length) {
   section.push(
-    "| Skill | What it does | Install name | Status |",
-    "| --- | --- | --- | --- |",
-    ...active.map((skill) => `| [${skill.displayName}](${skill.path}/) | ${skill.summary} | \`${skill.name}\` | ${skill.status} |`),
+    "| Skill | Tags | What it does | Install name | Status |",
+    "| --- | --- | --- | --- | --- |",
+    ...active.map((skill) => {
+      const tags = skill.areas.map(tagLabel).join(" · ")
+      return `| [${skill.displayName}](${skill.path}/) | ${tags} | ${skill.summary} | \`${skill.name}\` | ${skill.status} |`
+    }),
   )
 }
 if (deprecated.length) {

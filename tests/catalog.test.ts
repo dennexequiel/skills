@@ -17,7 +17,7 @@ description: Review a sample.
 metadata:
   display-name: Sample
   summary: Follow the sample guide.
-  areas: workflow
+  areas: interface, interaction-design, usability
   status: ${status}
 ---
 # Sample
@@ -48,7 +48,10 @@ metadata:
     expect(generate("--write").exitCode).toBe(0)
     expect(generate().exitCode).toBe(0)
     const active = await readFile(readme, "utf8")
-    expect(active).toContain("[Sample](skills/sample/)")
+    expect(active).toContain("| Skill | Tags |")
+    expect(active).toContain("[Sample](skills/sample/) | UI · Interaction design · Usability |")
+    const catalog = await Bun.file(join(root, "catalog.json")).json()
+    expect(catalog.skills[0].areas).toEqual(["interface", "interaction-design", "usability"])
     expect(active).not.toContain("deprecated-skills")
     const empty = await readFile(guide, "utf8")
     expect(empty).not.toContain("sample")

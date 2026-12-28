@@ -14,6 +14,19 @@
       "path": "skills/check-that-work"
     },
     {
+      "name": "make-that-tangible",
+      "displayName": "Make That Tangible",
+      "description": "Use only when the user explicitly requests Make That Tangible, soft skeuomorphism or a physical metaphor for an interface action or state. Compare a familiar object's behavior with a plain control on web, mobile or desktop. Exclude general UI design, flow reviews, isolated styling, neumorphic shadows, animation tuning, illustrations and videos.",
+      "summary": "Compare a familiar physical cue with a plain control. Keep it only when it helps people predict or understand an action.",
+      "status": "experimental",
+      "areas": [
+        "interface",
+        "visual-design",
+        "soft-skeuomorphism"
+      ],
+      "path": "skills/make-that-tangible"
+    },
+    {
       "name": "prep-that-deck",
       "displayName": "Prep That Deck",
       "description": "Create, review or revise PDF decks, editable PowerPoint (PPTX), HTML talks and Google Slides. Use for narrative, layout, typography, design presets and export quality. Editing Google Slides requires an authorized slide editor. Skip prose editing, website implementation and PDF form filling or extraction.",
@@ -41,9 +54,9 @@
     {
       "name": "prep-that-flow",
       "displayName": "Prep That Flow",
-      "description": "Design, review, prototype or improve a user task across interface states on mobile, web, desktop or tablet. Use for confusing steps, first use, frequent actions, navigation, interrupted work and recovery, including turning visual references into connected interactions. Exclude isolated styling, animation tuning, rendered videos and backend workflows without a user interface.",
-      "summary": "Design and verify how people start, repeat, interrupt and resume tasks across screens and devices.",
-      "status": "experimental",
+      "description": "Design, review, prototype or fix a user flow in an app or website, on one screen or across several. Use for onboarding, repeated actions, confusing navigation, keyboard focus, interrupted work and recovery, or turning a visual reference into a working interaction. Skip isolated styling, animation tuning, rendered videos, backend automation and completion audits.",
+      "summary": "Design, review or prototype UI flows. Simplify repeated actions and help people pick up where they left off.",
+      "status": "stable",
       "areas": [
         "interface",
         "interaction-design",

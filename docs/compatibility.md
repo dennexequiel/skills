@@ -28,6 +28,10 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 | [Check That Work](../skills/check-that-work/) | Codex CLI | Yes | Not yet | No | `$check-that-work` or `/skills` |
 | [Check That Work](../skills/check-that-work/) | Pi | Yes | Not yet | No | `/skill:check-that-work` |
 | [Check That Work](../skills/check-that-work/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
+| [Make That Tangible](../skills/make-that-tangible/) | Codex CLI | Unverified | Not yet | No | `$make-that-tangible` (unverified) |
+| [Make That Tangible](../skills/make-that-tangible/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | `/make-that-tangible` standalone or `/dennexequiel-skills:make-that-tangible` via plugin |
+| [Make That Tangible](../skills/make-that-tangible/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
+| [Make That Tangible](../skills/make-that-tangible/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
 | [Prep That Deck](../skills/prep-that-deck/) | Codex CLI | Unverified | Not yet | No | Native skill discovery (unverified) |
 | [Prep That Deck](../skills/prep-that-deck/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
 | [Prep That Deck](../skills/prep-that-deck/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |

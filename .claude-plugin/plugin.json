@@ -15,12 +15,15 @@
     "markdown",
     "presentations",
     "technical-writing",
+    "ui",
+    "interaction-design",
     "workflow",
     "verification"
   ],
   "skills": [
     "./skills/ace",
     "./skills/check-that-work",
+    "./skills/make-that-tangible",
     "./skills/prep-that-deck",
     "./skills/prep-that-doc",
     "./skills/prep-that-flow"
