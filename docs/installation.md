@@ -39,4 +39,4 @@ The plugin installs the whole collection. Use the plugin name before the skill n
 
 ## Check compatibility
 
-The [compatibility guide](compatibility.md) lists the commands and checks for each agent. For OpenCode, see the [adapter setup](../adapters/opencode/) for version requirements and saved missions.
+The [compatibility guide](compatibility.md) lists the commands and checks for each agent. The [OpenCode bundle](../adapters/opencode/) installs portable commands for OpenCode 1 and 2. [v0.8.1](https://github.com/dennexequiel/skills/tree/v0.8.1/adapters/opencode) is the last release with Ace automation. If you have saved missions, [back up your history, disable the plugin and prepare a handoff](../adapters/opencode/#keep-a-saved-mission) before upgrading.

@@ -50,7 +50,7 @@ Evidence is stale after a relevant code, configuration, fixture, environment, or
 
 Record the source state checked by the actual run, not merely the state when entering a progress note. For Git work, include the commit and a worktree fingerprint covering tracked changes and untracked source files. A check started before concurrent edits may already be stale when it finishes. Capture or compare source state around the check and rerun if its inputs changed.
 
-An adapter may conservatively invalidate proof for any worktree change when it cannot map files to individual criteria. Explain this policy; do not imply that it knows which code a test exercised. For non-Git or external work, identify the relevant artifact or environment revision and explicitly verify its freshness. A fingerprint cannot detect an unrecorded external deployment or prove that a command ran.
+If the impact of a worktree change is unclear, recheck all potentially affected criteria. For non-Git or external work, identify the relevant artifact or environment revision and explicitly verify its freshness. A fingerprint cannot detect an unrecorded external deployment or prove that a command ran.
 
 Changing criterion wording, its verification method, or its accepted interpretation also invalidates its evidence. Never reuse an accepted exception for a changed limitation without user confirmation.
 

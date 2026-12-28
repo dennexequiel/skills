@@ -1,6 +1,6 @@
 # Mission State
 
-Persist current truth separately from the audit trail. Use the host's mission tools when available; otherwise maintain the same distinctions in a concise brief. Tool names and storage formats belong to the runtime adapter.
+Keep current evidence separate from history in the mission brief. Use only the conversation, task list or an explicit handoff. Never consult a legacy mission store.
 
 ## Criteria
 
@@ -46,7 +46,7 @@ Before declaring a milestone complete, verify its criteria and inspect its diff.
 
 At the agreed deadline, stop implementation. Save what is proven and the next action. If a command crosses the deadline before control returns, report the overrun and stop at the next available boundary; do not claim that a non-preemptive host stopped it on time.
 
-An extension has a user decision reference and a finite allowance. Preserve the exhausted window when opening another. Record start/end timestamps and measured duration for each window, plus explicit lifetime totals. Label incomplete historical timing as unknown; do not reconstruct a precise duration from unrelated evidence timestamps. If the runtime also supplies a lifetime limit, opening a new window cannot reset or bypass it.
+An extension has a user decision reference and a finite allowance. Preserve the exhausted window when opening another. Record start/end timestamps and measured duration for each window, plus explicit lifetime totals. Label incomplete historical timing as unknown; do not reconstruct a precise duration from unrelated evidence timestamps. Opening a new window cannot reset or bypass a lifetime limit.
 
 ## Revisions And Closure
 
@@ -54,4 +54,4 @@ Contract revisions record the actual user decision, reason, affected criterion I
 
 Use strict completion for fresh passing criteria. Use qualified closure only when every remaining criterion has a specific accepted qualification. A paused or limited mission can close directly if its existing evidence is fresh; closure grants no execution time. If a source change requires new verification, obtain the missing execution authorization before running it.
 
-Current status answers what remains, what proves the current claims, and what happens next. Detailed criteria show one row per criterion. Audit history explains revisions, evidence replacement, budget extensions, and accepted qualifications. On recovery, load the full current contract and constraints before taking another action; a shortened status summary is insufficient authority. Include current proof, qualifications, and budget totals. Historical windows, retired criteria, and superseded evidence stay in the audit record and are retrieved when a decision depends on them. Routine recovery grows with current mission complexity, not accumulated history.
+Status reports what remains, what proves the current claims and what happens next. On recovery, check the current contract, constraints, proof, qualifications and budget totals. Distinguish prior windows, retired criteria and superseded evidence from active work. If the handoff omits a material detail, ask the user for it before proceeding.

@@ -51,7 +51,7 @@ const migrationGuide = [
 ]
 if (deprecated.length) {
   migrationGuide.push(
-    "If you already use one of these skills, you can keep your installation and commands. Open the skill for setup instructions and compatibility limits.",
+    "Check the [compatibility guide](compatibility.md) before upgrading. Back up saved work and follow the migration instructions for your runtime.",
     "",
     "For new work, choose a [current skill](../README.md#skills).",
     "",

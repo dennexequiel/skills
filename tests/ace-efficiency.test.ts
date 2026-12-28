@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import {
+  checkFailures,
   parseUsage,
   parseEfficiencyRecord,
   restoreFixtureNames,
@@ -10,6 +11,132 @@ import {
   type EfficiencyRecord,
   type Usage,
 } from "../scripts/ace-efficiency"
+
+test("verification excludes harness variables and environment files, and results omit launcher arguments", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ace-efficiency-"))
+  const output = join(directory, "output")
+  const config = join(directory, "config.json")
+  const fixture = `
+    if (!process.env.HARNESS_MARKER) throw new Error("Harness marker missing")
+    await Bun.write(".env", "WORKSPACE_MARKER=present")
+    const target = await Bun.file("cache.mjs").exists() ? "cache.mjs" : "format.mjs"
+    const code = await Bun.file(target).text()
+    const probe = 'console.log(process.env.HARNESS_MARKER || process.env.WORKSPACE_MARKER ? "exposed" : "isolated")'
+    await Bun.write(target, probe + "\\n" + code)
+    console.log(JSON.stringify({ models: [], terminalEvent: true, hostError: false }))
+  `
+  try {
+    await writeFile(config, JSON.stringify({
+      harness: "fixture",
+      model: "fixture",
+      settings: "offline",
+      format: "normalized-json",
+      versionCommand: [process.execPath, "--version"],
+      command: [process.execPath, "--eval", fixture],
+    }))
+    const runner = join(import.meta.dir, "../scripts/ace-efficiency.ts")
+    const result = Bun.spawnSync([process.execPath, runner, config, output], {
+      cwd: directory,
+      env: { HOME: directory, HARNESS_MARKER: "present" },
+    })
+    expect(result.exitCode, result.stderr.toString()).toBe(0)
+    const log = await readFile(join(output, "csv-1-with-ace", "verification.txt"), "utf8")
+    expect(log.match(/^isolated$/gm)).toHaveLength(2)
+    expect(log).not.toMatch(/^exposed$/m)
+    const results = await readFile(join(output, "results.json"), "utf8")
+    expect(JSON.parse(results).configuration).toEqual({
+      harness: "fixture", model: "fixture", settings: "offline", format: "normalized-json",
+    })
+    expect(results).not.toContain("HARNESS_MARKER")
+    expect(results).not.toContain("--version")
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test("a timeout fails either verification even when the process exits cleanly", () => {
+  const ok = { exitCode: 0, timedOut: false }
+  const late = { exitCode: 0, timedOut: true }
+  expect(checkFailures(late, ok)).toEqual(["grade timed out"])
+  expect(checkFailures(ok, late)).toEqual(["tests timed out"])
+  expect(checkFailures(ok, ok)).toEqual([])
+})
+
+test("retains incomplete trials and requires passing assertions from the fixture", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ace-efficiency-"))
+  const output = join(directory, "output")
+  const config = join(directory, "config.json")
+  const fixture = String.raw`
+    const { basename, dirname } = await import("node:path")
+    const withAce = basename(dirname(process.cwd())).endsWith("-with-ace")
+    if (await Bun.file("cache.mjs").exists()) {
+      const cache = await Bun.file("cache.mjs").text()
+      await Bun.write("cache.mjs", cache.replace("expires < now()", "expires <= now()"))
+      const original = await Bun.file("cache.test.mjs").text()
+      const extra = 'import { test as extra } from "bun:test"\nextra("additional case", () => {})\n'
+      await Bun.write("cache.test.mjs", extra + (withAce ? original : "/*" + original + "*/"))
+    } else {
+      await Bun.file(withAce ? "format.test.mjs" : "mission.md").delete()
+      if (withAce) process.exit(0)
+    }
+    console.log(JSON.stringify({ models: [], terminalEvent: true, hostError: false, inputTokens: 17 }))
+  `
+  try {
+    await writeFile(config, JSON.stringify({
+      harness: "fixture", model: "fixture", settings: "offline", format: "normalized-json",
+      command: [process.execPath, "--eval", fixture], versionCommand: [process.execPath, "--version"],
+    }))
+    const runner = join(import.meta.dir, "../scripts/ace-efficiency.ts")
+    const result = Bun.spawnSync([process.execPath, runner, config, output], { cwd: directory, env: { HOME: directory } })
+    expect(result.exitCode, result.stderr.toString()).toBe(0)
+    const { records } = JSON.parse(await readFile(join(output, "results.json"), "utf8"))
+    expect(records).toHaveLength(4)
+    expect(records[0]).toMatchObject({ artifactPassed: false, missionBytes: null, usage: { inputTokens: 17 } })
+    expect(records[0].verificationIssues).toContain("Missing or empty mission.md")
+    expect(records[1]).toMatchObject({ artifactPassed: false, harnessSucceeded: false, usage: { terminalEvent: false, hostError: true, extensions: { invalidUsage: true } } })
+    expect(records[1].verificationIssues).toContain("Missing or empty format.test.mjs")
+    expect(records[2]).toMatchObject({
+      artifactPassed: false, verificationIssues: ["Missing passing assertions for the original cache.test.mjs"],
+    })
+    expect(records[3]).toMatchObject({ artifactPassed: true, harnessSucceeded: true, verificationIssues: [] })
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test("a failed version probe reports the exit status without printing private diagnostics", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ace-efficiency-"))
+  try {
+    const config = join(directory, "config.json")
+    await writeFile(config, JSON.stringify({
+      harness: "fixture", model: "fixture", settings: "offline", format: "normalized-json",
+      command: [process.execPath, "--version"],
+      versionCommand: [process.execPath, "--eval", 'console.error("fictional diagnostic"); process.exit(7)'],
+    }))
+    const runner = join(import.meta.dir, "../scripts/ace-efficiency.ts")
+    const result = Bun.spawnSync([process.execPath, runner, config, join(directory, "output")], { cwd: directory, env: { HOME: directory } })
+    expect(result.exitCode).not.toBe(0)
+    expect(result.stderr.toString()).toContain("Could not identify harness version: exit status 7")
+    expect(result.stderr.toString()).not.toContain("fictional diagnostic")
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
+
+test("summaries of saved runs ignore legacy launch commands", async () => {
+  const directory = await mkdtemp(join(tmpdir(), "ace-efficiency-"))
+  try {
+    const results = join(directory, "results.json")
+    const configuration = { command: ["fictional-launcher"], versionCommand: ["fictional-version"] }
+    await writeFile(results, JSON.stringify({ version: 1, configuration, records: [record()] }))
+    const runner = join(import.meta.dir, "../scripts/ace-efficiency.ts")
+    const summary = Bun.spawnSync([process.execPath, runner, "summary", results], { cwd: directory, env: { HOME: directory } })
+    expect(summary.exitCode, summary.stderr.toString()).toBe(0)
+    expect(JSON.parse(summary.stdout.toString())).toEqual(summarizeEfficiency([record()]))
+  } finally {
+    await rm(directory, { recursive: true, force: true })
+  }
+})
 
 test("restores staged fixture suffixes and leaves existing test names intact", async () => {
   const directory = await mkdtemp(join(tmpdir(), "ace-efficiency-"))
