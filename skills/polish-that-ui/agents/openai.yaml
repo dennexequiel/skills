@@ -1,0 +1,4 @@
+interface:
+  display_name: "Polish That UI"
+  short_description: "Check readability, alignment and tap targets in context"
+  default_prompt: "Use $polish-that-ui to review this screen without editing it. Compare the same control across states, explain any confirmed issue and give the smallest fix and a way to verify it."

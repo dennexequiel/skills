@@ -4,6 +4,7 @@ The repository uses one SemVer version and one GitHub release stream. The releas
 
 ## Upgrade notes
 
+- [Polish That UI](../skills/polish-that-ui/) is experimental. If you install individual skills, select `polish-that-ui` to review readability, alignment and tap targets on an existing screen. Try the [toolbar example](../examples/README.md#polish-that-ui) without sharing project files.
 - Presentation workflows use `prep-that-deck`. Follow the [presentation migration steps](installation.md#migrate-a-presentation-workflow) to update prompts and script paths. Existing presentations need no conversion.
 - OpenCode 1 users with saved missions need the [private handoff steps](../adapters/opencode/#keep-a-saved-mission) before upgrading from [v0.8.1](https://github.com/dennexequiel/skills/releases/tag/v0.8.1). The portable bundle supplies commands. It leaves any installed automation and saved state untouched.
 - The document scanner can include `uncheckedLinks` in version 1 reports. Consumers with a closed schema need the [matching output schema](../skills/prep-that-doc/references/output.schema.json).

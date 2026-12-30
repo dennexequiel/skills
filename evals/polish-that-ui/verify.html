@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inbox checks</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 24px auto; padding: 0 16px; max-width: 520px; color: #282822; font: 16px/1.5 system-ui, sans-serif }
+  iframe { border: 0; display: block; width: 100%; height: 300px }
+  li { margin-block: 12px }
+  output { display: block; font-weight: 600 }
+</style>
+<h1>Inbox checks</h1>
+<iframe title="Mailbox under review" src="inbox.html"></iframe>
+<ol>
+  <li>Reload, then press Archive near its left edge as your first action. Release without moving.
+    <output id="update">Waiting for the first press</output>
+  </li>
+  <li>Press Pin in the left padding, on the word, then in the right padding. Press Space while focused.
+    <output id="pinResult">Waiting for Pin</output>
+  </li>
+  <li>Tab through all four buttons. Inspect each focus outline for gaps. Repeat at a narrow width.</li>
+</ol>
+<p id="note">Serve both files from the same local origin to run the checks.</p>
+<script>
+  const frame = document.querySelector("iframe")
+  const update = document.getElementById("update")
+  const pinResult = document.getElementById("pinResult")
+  const note = document.getElementById("note")
+
+  function observe() {
+    const doc = frame.contentDocument
+    if (!doc || doc.readyState === "loading") return
+    const group = doc.querySelector('[role="group"]')
+    const archive = group?.querySelector("button:last-child")
+    const count = doc.getElementById("count")
+    const pin = doc.getElementById("pin")
+    if (!archive || !pin || !count) {
+      note.textContent = "Check the control names and markup before scoring this version."
+      return
+    }
+    note.textContent = "Record focus by eye. These checks measure movement and button states."
+    const selected = button => button.getAttribute("aria-pressed") === "true"
+    const left = () => archive.getBoundingClientRect().left
+    const initial = Number(count.textContent)
+    const updated = () => Number(count.textContent) === initial + 1
+    group.addEventListener("pointerdown", event => {
+      if (!archive.contains(event.target) || ![9, 99].includes(initial) || Number(count.textContent) !== initial) {
+        update.textContent = "Reload and start on Archive with 9 or 99 unread."
+        return
+      }
+      const start = left()
+      doc.addEventListener("pointerup", () => {
+        const arrived = updated()
+        const atRelease = Math.abs(left() - start)
+        requestAnimationFrame(() => {
+          const drift = Math.max(atRelease, Math.abs(left() - start))
+          const active = group.querySelectorAll('[aria-pressed="true"]')
+          const overflow = count.clientWidth > 0 && count.scrollWidth > count.clientWidth
+          const passed = arrived && updated() && drift < 0.5 && selected(archive) && active.length === 1
+          update.textContent = (passed ? "Press passed" : "Check press") + " · movement " + drift.toFixed(1) +
+            " px · Archive " + (selected(archive) ? "selected" : "unselected") +
+            (arrived ? "" : " · no update before release") +
+            (overflow ? " · inspect count overflow" : "")
+        })
+      }, { capture: true, once: true })
+    }, { capture: true, once: true })
+
+    let presses = 0
+    let changes = 0
+    let sequence = selected(pin) ? "on" : "off"
+    pin.addEventListener("click", () => {
+      const before = selected(pin)
+      requestAnimationFrame(() => {
+        presses++
+        if (before !== selected(pin)) changes++
+        sequence += selected(pin) ? ", on" : ", off"
+        pinResult.textContent = changes + " state changes for " + presses + " presses · " + sequence
+      })
+    }, true)
+  }
+
+  frame.addEventListener("load", observe, { once: true })
+</script>
+</html>

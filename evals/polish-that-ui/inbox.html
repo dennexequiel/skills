@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Correspondence</title>
+<style>
+  * { box-sizing: border-box }
+  body { margin: 0; padding: 20px; background: #f7f6f1; color: #282822; font: 16px/1.5 system-ui, sans-serif }
+  main { margin: 28px auto; max-width: 400px }
+  h1 { font: 32px/1.2 Georgia, serif; margin: 0 0 24px }
+  button { font: inherit; color: inherit; cursor: pointer; border: 0; background: transparent; border-radius: 7px; padding: 10px }
+  button:focus-visible { outline: 3px solid #15679c; outline-offset: 2px }
+  [role=group] { display: flex; gap: 4px; overflow: hidden }
+  [aria-pressed=true] { color: white; background: #414c35 }
+  #count { font-variant-numeric: tabular-nums }
+  article { display: flex; align-items: center; justify-content: space-between; border-block: 1px solid #cccac1; margin-top: 20px; padding: 14px 0 }
+  h2 { font-size: 16px; font-weight: 600; margin: 0 }
+  p { font-size: 14px; color: #5b5c53; margin: 0 }
+  #pin { padding-inline: 18px; border: 1px solid #888d7e }
+</style>
+<main>
+  <h1>Correspondence</h1>
+  <div role="group" aria-label="Mailbox">
+    <button aria-pressed="true">All</button>
+    <button aria-pressed="false">Unread <span id="count">9</span></button>
+    <button aria-pressed="false">Archive</button>
+  </div>
+  <article>
+    <div>
+      <h2>Studio visit</h2>
+      <p>Saturday at noon</p>
+    </div>
+    <button id="pin" aria-pressed="false"><span>Pin</span></button>
+  </article>
+</main>
+<script>
+  const filters = document.querySelector('[role="group"]')
+  const count = document.getElementById('count')
+  const pin = document.getElementById('pin')
+
+  // Simulate a message arriving during the first interaction.
+  filters.addEventListener('pointerdown', () => {
+    count.textContent = '10'
+  }, { once: true })
+
+  filters.addEventListener('click', event => {
+    const choice = event.target.closest('button')
+    if (!choice) return
+    for (const button of filters.children) {
+      button.setAttribute('aria-pressed', String(button === choice))
+    }
+  })
+
+  pin.querySelector('span').addEventListener('click', () => {
+    pin.setAttribute('aria-pressed', String(pin.getAttribute('aria-pressed') !== 'true'))
+  })
+</script>
+</html>
