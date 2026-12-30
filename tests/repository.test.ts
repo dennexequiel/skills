@@ -171,6 +171,21 @@ describe("Repository invariants", () => {
     for (const name of deprecated) expect(migration).toContain(`<code>--skill ${name}</code>`)
   })
 
+  test("gives each active skill a linked example with a prompt and sample answer", async () => {
+    const examples = await readFile(resolve(ROOT, "examples/README.md"), "utf8")
+    const sections = Bun.markdown.html(examples, { tables: true }).split("<h2>").slice(1)
+    expect(sections).toHaveLength(catalog.skills.length)
+    for (const skill of catalog.skills) {
+      const link = `href="../${skill.path}/README.md#use"`
+      const section = sections.find(text => text.split("</h2>")[0]?.includes(link))
+      if (!section) throw new Error(`Missing example link for ${skill.name}`)
+      const prompt = section.match(/<pre><code[^>]*>([\s\S]*?)<\/code><\/pre>/)?.[1]
+      expect(prompt).toContain(skill.name)
+      const answer = section.split("</pre>")[1] ?? ""
+      expect(answer.replace(/<[^>]+>/g, "").trim()).not.toBe("")
+    }
+  })
+
   test("groups each active skill once on skills.sh and hides deprecated skills", () => {
     const listed = directory.groupings.flatMap(group => group.skills)
     expect(listed.sort()).toEqual(catalog.skills.map(skill => skill.name).sort())
