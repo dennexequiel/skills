@@ -32,6 +32,10 @@ Compatibility is recorded per skill so unrelated skills can adopt integrations i
 | [Make That Tangible](../skills/make-that-tangible/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | `/make-that-tangible` standalone or `/dennexequiel-skills:make-that-tangible` via plugin |
 | [Make That Tangible](../skills/make-that-tangible/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
 | [Make That Tangible](../skills/make-that-tangible/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
+| [Polish That UI](../skills/polish-that-ui/) | Codex CLI | Unverified | Not yet | No | `$polish-that-ui` (unverified) |
+| [Polish That UI](../skills/polish-that-ui/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | `/polish-that-ui` standalone or [via the plugin](installation.md#install-the-claude-code-plugin) |
+| [Polish That UI](../skills/polish-that-ui/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |
+| [Polish That UI](../skills/polish-that-ui/) | Antigravity CLI (`agy`) | Yes | Yes (`bun run smoke:agy`) | No | Plugin skill discovery |
 | [Prep That Deck](../skills/prep-that-deck/) | Codex CLI | Unverified | Not yet | No | Native skill discovery (unverified) |
 | [Prep That Deck](../skills/prep-that-deck/) | Claude Code | Yes | Yes (`bun run smoke:claude-code`) | No | Native skill discovery |
 | [Prep That Deck](../skills/prep-that-deck/) | OpenCode | Unverified | Not yet | No | Native skill discovery (unverified) |

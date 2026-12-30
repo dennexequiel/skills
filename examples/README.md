@@ -28,6 +28,18 @@ Give me the wording for both and one question to ask readers.
 
 Use **Remove from list** and "The book stays in your library" in both versions. Before anyone taps, ask "Where could you find this book afterward?" If both versions work equally well, keep the plain button. The bookmark could suggest that readers have to drag it.
 
+## [Polish That UI](../skills/polish-that-ui/README.md#use)
+
+```text
+Use polish-that-ui to review a calendar toolbar. Advice only.
+The Today button stays the same width. Its label starts 18 pixels
+from the left edge at rest and 10 pixels from it when selected.
+A tick appears to the right. I only have these measurements.
+What should stay still, and what should I check next?
+```
+
+The label shifts **8 pixels left**. Check whether the tick takes space from the label when it appears. If it does, reserve its space in both states. Compare the label again at the same width, then try a longer translation. The measurements alone cannot tell us whether the tick overlaps the text or changes the tap target.
+
 ## [Prep That Deck](../skills/prep-that-deck/README.md#use)
 
 ```text

@@ -13,6 +13,7 @@ You can [install a single skill](#install-a-skill) or use the [Claude Code plugi
 | --- | --- | --- | --- | --- |
 | [Check That Work](skills/check-that-work/) | Workflow · Verification | Check each requested outcome against the final work. Show what passed, what failed, and what still needs proof. | `check-that-work` | experimental |
 | [Make That Tangible](skills/make-that-tangible/) | UI · Visual design · Soft skeuomorphism | Compare a familiar physical cue with a plain control. Keep it only when it helps people predict or understand an action. | `make-that-tangible` | experimental |
+| [Polish That UI](skills/polish-that-ui/) | UI · Visual design · Accessibility | Check how text reads, what shifts and where taps land across states and sizes. Verify small fixes without a redesign. | `polish-that-ui` | experimental |
 | [Prep That Deck](skills/prep-that-deck/) | Presentations · Documents · Design | Create, review or revise slides for PDF, PowerPoint or HTML. Use a connected editor for Google Slides. | `prep-that-deck` | experimental |
 | [Prep That Doc](skills/prep-that-doc/) | Documentation · Writing | Write or review technical docs in Markdown. Find missing steps, unclear instructions and broken links. | `prep-that-doc` | stable |
 | [Prep That Flow](skills/prep-that-flow/) | UI · Interaction design · Usability | Design, review or prototype UI flows. Simplify repeated actions and help people pick up where they left off. | `prep-that-flow` | stable |
@@ -20,7 +21,11 @@ You can [install a single skill](#install-a-skill) or use the [Claude Code plugi
 The installer also lists [deprecated skills](docs/deprecated-skills.md). Their commands still work. The guide explains what to use for new work.
 <!-- catalog:end -->
 
-For user interface (UI) work, choose [Prep That Flow](skills/prep-that-flow/) when someone gets stuck or loses their place during a task. Ask for [Make That Tangible](skills/make-that-tangible/) by name to explore whether a familiar physical cue makes one action clearer. You can use either skill on its own.
+For user interface (UI) work, each skill works independently.
+
+- Choose [Prep That Flow](skills/prep-that-flow/) when someone gets stuck or loses their place during a task.
+- Choose [Polish That UI](skills/polish-that-ui/) to check readability, shifting controls and where taps land on an existing screen.
+- Ask for [Make That Tangible](skills/make-that-tangible/) by name to explore whether a familiar physical cue makes one action clearer.
 
 ## Install a skill
 

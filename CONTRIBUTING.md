@@ -54,9 +54,11 @@ Before a commit or push, inspect the files being published, including image cont
 8. Record each claimed host in the per-skill [compatibility matrix](docs/compatibility.md). Each claim column takes `Yes`, `No`, `Not yet`, or `Unverified`, one row per skill and host. A smoke claim reads ``Yes (`bun run <script>`)`` and the script must exist in `package.json`. Use `Unverified` instead of implying untested support.
 9. Add the skill to the `skills` array in `.claude-plugin/plugin.json`. Keep existing installation paths available when a skill is deprecated.
 10. Run `bun run generate:catalog` after metadata changes. Check the active catalog and the [migration guidance](docs/maintenance.md#lifecycle).
-11. Run `bun run check`.
-12. Confirm the installer discovers the skill with `npx skills add . --list`, and the frontmatter with `npx skills-ref validate ./skills/<name>`. Repository checks validate this project's schema, not the installer's or the specification's.
-13. Run the smoke command for any host whose row claims one, currently `bun run smoke:opencode`, `bun run smoke:agy`, and `bun run smoke:claude-code`. They need that host installed, so `bun run check` cannot run them.
+11. List each active skill once in [skills.sh.json](skills.sh.json). Follow the [directory rules](docs/maintenance.md#lifecycle) for renames and deprecations.
+12. Give each active skill a [self-contained example](examples/README.md). Link the heading to its README's Use section, include the install name in the prompt and show how to check the answer.
+13. Run `bun run check`.
+14. Confirm the installer discovers the skill with `npx skills add . --list`, and the frontmatter with `npx skills-ref validate ./skills/<name>`. Repository checks validate this project's schema, not the installer's or the specification's.
+15. Run the smoke command for any host whose row claims one, currently `bun run smoke:opencode`, `bun run smoke:agy`, and `bun run smoke:claude-code`. They need that host installed, so `bun run check` cannot run them.
 
 Keep adapter dependencies and installation logic outside the skill bundle. Before adding dependencies, host adapters, generated copies of instructions or release tooling, explain the maintenance problem they solve.
 

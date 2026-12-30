@@ -27,6 +27,19 @@
       "path": "skills/make-that-tangible"
     },
     {
+      "name": "polish-that-ui",
+      "displayName": "Polish That UI",
+      "description": "Review or fix the visual finish of an existing screen, component or widget. Use for a UI polish pass, uneven insets, hard-to-read type, font fallback, shifting labels, clipped focus rings or mismatches between visible and interactive bounds. Skip new designs, broad design critiques, flow reviews, navigation changes, data stress tests alone, motion tuning alone and broad release audits.",
+      "summary": "Check how text reads, what shifts and where taps land across states and sizes. Verify small fixes without a redesign.",
+      "status": "experimental",
+      "areas": [
+        "interface",
+        "visual-design",
+        "accessibility"
+      ],
+      "path": "skills/polish-that-ui"
+    },
+    {
       "name": "prep-that-deck",
       "displayName": "Prep That Deck",
       "description": "Create, review or revise PDF decks, editable PowerPoint (PPTX), HTML talks and Google Slides. Use for narrative, layout, typography, design presets and export quality. Editing Google Slides requires an authorized slide editor. Skip prose editing, website implementation and PDF form filling or extraction.",

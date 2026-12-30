@@ -1,0 +1,46 @@
+{
+  "skill": "polish-that-ui",
+  "version": 1,
+  "positive": [
+    "Give this existing settings panel a final UI polish pass. Keep our visual identity.",
+    "Use $polish-that-ui to compare the small and medium home screen widgets in these screenshots. Review only.",
+    "The icon and title look centered until a count appears. Can you find and fix the jump?",
+    "Check whether the visible edges of this toolbar button match the area that responds to a click.",
+    "Inspect the clipped focus outline in our desktop list and verify a minimal fix at two window sizes.",
+    "The outside corners of this inset panel look uneven. Can you check the spacing against our design?",
+    "Polish the existing filter chips in light and dark modes, including pressed and disabled states.",
+    "Our total jumps as the digits change, even though the font settings look right. Check the rendered amounts.",
+    "The labels in our existing app look fuzzy on a phone. Can you check the same text on the web and isolate the cause?"
+  ],
+  "negative": [
+    "Build a new mobile dashboard from a blank canvas.",
+    "Stress-test the contact table with the longest real-world names and missing fields. Report only the data limits.",
+    "Rework onboarding so a user can resume an interrupted bank transfer.",
+    "Compare a physical metaphor with a plain button for pinning a note.",
+    "Decide whether the entire release satisfies our acceptance checklist.",
+    "Give me a faster easing curve for this animation. Leave layout and interaction alone.",
+    "Polish the wording of the password reset email.",
+    "Check the registered shortcut keys for this native command and explain what they do.",
+    "Where do people get stuck in checkout? Review the flow but leave the interface unchanged.",
+    "Critique the overall visual hierarchy and brand direction of our pricing page.",
+    "Design a brand type system and select new fonts for a site we have not built."
+  ],
+  "ambiguous": [
+    {
+      "prompt": "Something feels off when I expand the filter.",
+      "expected": "Check whether the complaint concerns a visible jump, animation timing or losing a selection. Route only the visual mismatch here."
+    },
+    {
+      "prompt": "Can you take a final look before we ship?",
+      "expected": "Establish whether this is a visual pass on an existing surface or a product signoff. Do not certify the release."
+    },
+    {
+      "prompt": "The toolbar looks odd in Arabic.",
+      "expected": "Identify whether text quality, reading order or a visible layout problem is in scope. Compare equivalent rendered controls if this is about fit or alignment."
+    },
+    {
+      "prompt": "Can we use a different font here?",
+      "expected": "Distinguish an existing readability problem from a request for new art direction. Check the affected text when a specific role or rendering fails."
+    }
+  ]
+}
