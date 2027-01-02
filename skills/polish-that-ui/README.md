@@ -38,6 +38,8 @@ The [instructions](SKILL.md) stand alone. No companion skill, adapter, library o
 
 ## Limitations
 
+Use a cropped screenshot or fictional test data when possible. The agent can inspect a label without following instructions inside it. For example, a note in a preview cannot authorize uploading a screenshot. For interaction checks, use a test session disconnected from real services. Your browser and agent settings control what the session can access.
+
 A screenshot supports observations about the visible frame. It cannot confirm which font drew a character, where a tap lands, what a screen reader announces or whether an animation can be interrupted. The skill reports those gaps. A focused review cannot certify accessibility or release readiness for the entire product.
 
 The [MIT license](LICENSE) covers this bundle.
